@@ -1,0 +1,204 @@
+import streamlit as st
+import numpy as np
+
+def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg):
+    """
+    Calculate calories burned during rucking using metabolic equations.
+    
+    Args:
+        body_weight_kg (float): Body weight in kilograms
+        distance_km (float): Distance covered in kilometers
+        carried_weight_kg (float): Additional weight carried in kilograms
+    
+    Returns:
+        float: Estimated calories burned
+    """
+    # Base MET value for walking (varies by speed, using moderate pace ~5km/h)
+    base_met = 4.0
+    
+    # Calculate total weight being carried by the body
+    total_weight_kg = body_weight_kg + carried_weight_kg
+    
+    # Weight factor adjustment - additional weight increases energy expenditure
+    # Research shows approximately 1.1-1.3x increase per 10% body weight carried
+    weight_factor = 1.0 + (carried_weight_kg / body_weight_kg) * 0.12
+    
+    # Adjusted MET value accounting for additional weight
+    adjusted_met = base_met * weight_factor
+    
+    # Estimate time based on moderate walking pace (5 km/h)
+    walking_speed_kmh = 5.0
+    time_hours = distance_km / walking_speed_kmh
+    
+    # Calories = MET × weight in kg × time in hours
+    calories_burned = adjusted_met * body_weight_kg * time_hours
+    
+    return calories_burned
+
+def kg_to_lbs(kg):
+    """Convert kilograms to pounds"""
+    return kg * 2.20462
+
+def km_to_miles(km):
+    """Convert kilometers to miles"""
+    return km * 0.621371
+
+def validate_inputs(body_weight, distance, carried_weight):
+    """
+    Validate user inputs for reasonable ranges.
+    
+    Returns:
+        tuple: (is_valid, error_message)
+    """
+    if body_weight <= 0 or body_weight > 300:
+        return False, "Body weight must be between 1-300 kg"
+    
+    if distance <= 0 or distance > 100:
+        return False, "Distance must be between 0.1-100 km"
+    
+    if carried_weight < 0 or carried_weight > 100:
+        return False, "Carried weight must be between 0-100 kg"
+    
+    # Check if carried weight is more than 50% of body weight (safety concern)
+    if carried_weight > (body_weight * 0.5):
+        return False, "Carried weight should not exceed 50% of body weight for safety"
+    
+    return True, ""
+
+def main():
+    st.title("🎒 Rucking Calorie Calculator")
+    st.markdown("Estimate calories burned during rucking based on your body weight, distance covered, and weight carried.")
+    
+    # Create two columns for better layout
+    col1, col2 = st.columns([2, 1])
+    
+    with col1:
+        st.subheader("Input Parameters")
+        
+        # Input fields
+        body_weight = st.number_input(
+            "Your Body Weight (kg)",
+            min_value=0.1,
+            max_value=300.0,
+            value=70.0,
+            step=0.1,
+            help="Enter your body weight in kilograms"
+        )
+        
+        distance = st.number_input(
+            "Distance Covered (km)",
+            min_value=0.1,
+            max_value=100.0,
+            value=5.0,
+            step=0.1,
+            help="Enter the distance you plan to walk/have walked"
+        )
+        
+        carried_weight = st.number_input(
+            "Additional Weight Carried (kg)",
+            min_value=0.0,
+            max_value=100.0,
+            value=10.0,
+            step=0.1,
+            help="Enter the weight of your pack and gear"
+        )
+        
+        # Real-time calculation
+        is_valid, error_message = validate_inputs(body_weight, distance, carried_weight)
+        
+        if is_valid:
+            calories = calculate_calories_burned(body_weight, distance, carried_weight)
+            
+            # Display results
+            st.subheader("📊 Results")
+            
+            # Main result
+            st.metric(
+                label="Estimated Calories Burned",
+                value=f"{calories:.0f} cal",
+                help="Estimated calories burned during your ruck"
+            )
+            
+            # Additional metrics
+            col_met1, col_met2, col_met3 = st.columns(3)
+            
+            with col_met1:
+                total_weight = body_weight + carried_weight
+                st.metric(
+                    label="Total Weight Carried",
+                    value=f"{total_weight:.1f} kg",
+                    help="Your body weight plus carried weight"
+                )
+            
+            with col_met2:
+                weight_ratio = (carried_weight / body_weight) * 100
+                st.metric(
+                    label="Load Percentage",
+                    value=f"{weight_ratio:.1f}%",
+                    help="Carried weight as percentage of body weight"
+                )
+            
+            with col_met3:
+                calories_per_km = calories / distance
+                st.metric(
+                    label="Calories per km",
+                    value=f"{calories_per_km:.0f} cal/km",
+                    help="Calories burned per kilometer"
+                )
+            
+        else:
+            st.error(f"❌ Input Error: {error_message}")
+    
+    with col2:
+        st.subheader("🔄 Unit Conversions")
+        
+        if body_weight > 0:
+            st.write(f"**Body Weight:**")
+            st.write(f"{body_weight:.1f} kg = {kg_to_lbs(body_weight):.1f} lbs")
+        
+        if distance > 0:
+            st.write(f"**Distance:**")
+            st.write(f"{distance:.1f} km = {km_to_miles(distance):.1f} miles")
+        
+        if carried_weight > 0:
+            st.write(f"**Carried Weight:**")
+            st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
+    
+    # Information section
+    st.markdown("---")
+    st.subheader("ℹ️ About This Calculator")
+    
+    with st.expander("How are calories calculated?"):
+        st.markdown("""
+        This calculator uses metabolic equations based on:
+        - **Base MET value**: 4.0 for moderate walking (~5 km/h)
+        - **Weight adjustment**: Additional weight increases energy expenditure
+        - **Formula**: Calories = Adjusted MET × Body Weight (kg) × Time (hours)
+        
+        The calculator assumes:
+        - Moderate walking pace (5 km/h)
+        - Flat terrain
+        - Steady pace throughout the distance
+        """)
+    
+    with st.expander("Safety Guidelines"):
+        st.markdown("""
+        **Recommended Load Guidelines:**
+        - Beginners: 10-15% of body weight
+        - Intermediate: 15-25% of body weight
+        - Advanced: 25-35% of body weight
+        - Military standard: Up to 50% (extreme conditions)
+        
+        **Important Notes:**
+        - Start with lighter loads and gradually increase
+        - Ensure proper pack fit and weight distribution
+        - Stay hydrated and take breaks as needed
+        - Listen to your body and adjust accordingly
+        """)
+    
+    # Footer
+    st.markdown("---")
+    st.markdown("*Note: This calculator provides estimates based on general metabolic equations. Individual results may vary based on fitness level, terrain, pace, and other factors.*")
+
+if __name__ == "__main__":
+    main()
