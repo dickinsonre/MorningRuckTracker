@@ -67,6 +67,20 @@ def validate_inputs(body_weight, distance, carried_weight):
 
 def main():
     st.title("🎒 NS Morning Ruck Calorie Counter")
+    st.markdown("**Best way to begin the day!**")
+    st.markdown("""
+    Approx 5 km, approx 1 hr on foot.  
+    No one fails, everyone wins.
+    
+    **Meet @ gym**
+    
+    **Bring:** backpack, towel, outdoor shoes
+    
+    ✓ Optimal zone two cardio  
+    ✓ Vital morning sunlight  
+    ✓ Visiting future attack dogs
+    """)
+    st.markdown("---")
     st.markdown("Estimate calories burned during rucking based on your body weight, distance covered, and weight carried.")
     
     # Create two columns for better layout
