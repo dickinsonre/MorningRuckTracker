@@ -1,6 +1,11 @@
 import streamlit as st
 import numpy as np
 
+# Load custom CSS for background image
+def load_css():
+    with open('style.css') as f:
+        st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
+
 def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg):
     """
     Calculate calories burned during rucking using metabolic equations.
@@ -66,6 +71,9 @@ def validate_inputs(body_weight, distance, carried_weight):
     return True, ""
 
 def main():
+    # Load custom CSS for background
+    load_css()
+    
     st.title("🎒 NS Morning Ruck Calorie Counter")
     st.markdown("**Best way to begin the day!**")
     st.markdown("""
