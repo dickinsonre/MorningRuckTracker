@@ -6,7 +6,7 @@ def load_css():
     with open('style.css') as f:
         st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
 
-def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg):
+def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, time_hours):
     """
     Calculate calories burned during rucking using metabolic equations.
     
@@ -14,6 +14,7 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg):
         body_weight_kg (float): Body weight in kilograms
         distance_km (float): Distance covered in kilometers
         carried_weight_kg (float): Additional weight carried in kilograms
+        time_hours (float): Time spent rucking in hours
     
     Returns:
         float: Estimated calories burned
@@ -31,10 +32,6 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg):
     # Adjusted MET value accounting for additional weight
     adjusted_met = base_met * weight_factor
     
-    # Estimate time based on moderate walking pace (5 km/h)
-    walking_speed_kmh = 5.0
-    time_hours = distance_km / walking_speed_kmh
-    
     # Calories = MET × weight in kg × time in hours
     calories_burned = adjusted_met * body_weight_kg * time_hours
     
@@ -48,7 +45,7 @@ def km_to_miles(km):
     """Convert kilometers to miles"""
     return km * 0.621371
 
-def validate_inputs(body_weight, distance, carried_weight):
+def validate_inputs(body_weight, distance, carried_weight, time_hours):
     """
     Validate user inputs for reasonable ranges.
     
@@ -63,6 +60,9 @@ def validate_inputs(body_weight, distance, carried_weight):
     
     if carried_weight < 0 or carried_weight > 100:
         return False, "Carried weight must be between 0-100 kg"
+    
+    if time_hours <= 0 or time_hours > 10:
+        return False, "Time must be between 0.1-10 hours"
     
     # Check if carried weight is more than 50% of body weight (safety concern)
     if carried_weight > (body_weight * 0.5):
@@ -119,11 +119,20 @@ def main():
             help="Enter the weight of your pack and gear"
         )
         
+        rucking_time = st.number_input(
+            "Rucking Time (hours)",
+            min_value=0.1,
+            max_value=10.0,
+            value=1.0,
+            step=0.1,
+            help="Enter the time spent rucking in hours"
+        )
+        
         # Real-time calculation
-        is_valid, error_message = validate_inputs(body_weight, distance, carried_weight)
+        is_valid, error_message = validate_inputs(body_weight, distance, carried_weight, rucking_time)
         
         if is_valid:
-            calories = calculate_calories_burned(body_weight, distance, carried_weight)
+            calories = calculate_calories_burned(body_weight, distance, carried_weight, rucking_time)
             
             # Display results
             st.subheader("📊 Results")
@@ -155,11 +164,38 @@ def main():
                 )
             
             with col_met3:
+                pace_kmh = distance / rucking_time
+                st.metric(
+                    label="Average Pace",
+                    value=f"{pace_kmh:.1f} km/h",
+                    help="Average speed during the ruck"
+                )
+            
+            # Additional row of metrics
+            col_met4, col_met5, col_met6 = st.columns(3)
+            
+            with col_met4:
                 calories_per_km = calories / distance
                 st.metric(
                     label="Calories per km",
                     value=f"{calories_per_km:.0f} cal/km",
                     help="Calories burned per kilometer"
+                )
+            
+            with col_met5:
+                calories_per_hour = calories / rucking_time
+                st.metric(
+                    label="Calories per hour",
+                    value=f"{calories_per_hour:.0f} cal/h",
+                    help="Calories burned per hour"
+                )
+            
+            with col_met6:
+                pace_min_km = 60 / pace_kmh
+                st.metric(
+                    label="Pace (min/km)",
+                    value=f"{pace_min_km:.1f} min/km",
+                    help="Minutes per kilometer"
                 )
             
         else:
