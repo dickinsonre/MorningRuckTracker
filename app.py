@@ -19,18 +19,33 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ti
     Returns:
         float: Estimated calories burned
     """
-    # Base MET value for walking (varies by speed, using moderate pace ~5km/h)
-    base_met = 4.0
+    # Calculate pace (km/h) to determine intensity
+    pace_kmh = distance_km / time_hours
     
-    # Calculate total weight being carried by the body
-    total_weight_kg = body_weight_kg + carried_weight_kg
+    # Determine base MET value based on pace
+    if pace_kmh <= 3.0:
+        base_met = 3.0    # Slow walk
+    elif pace_kmh <= 4.0:
+        base_met = 3.5    # Moderate walk
+    elif pace_kmh <= 5.0:
+        base_met = 4.0    # Brisk walk
+    elif pace_kmh <= 6.0:
+        base_met = 4.5    # Very brisk walk
+    elif pace_kmh <= 7.0:
+        base_met = 5.0    # Fast walk/light jog
+    else:
+        base_met = 6.0    # Jogging
     
     # Weight factor adjustment - additional weight increases energy expenditure
     # Research shows approximately 1.1-1.3x increase per 10% body weight carried
     weight_factor = 1.0 + (carried_weight_kg / body_weight_kg) * 0.12
     
-    # Adjusted MET value accounting for additional weight
-    adjusted_met = base_met * weight_factor
+    # Terrain/incline factor - rucking typically involves varied terrain
+    # Add 10% for typical rucking conditions
+    terrain_factor = 1.1
+    
+    # Adjusted MET value accounting for additional weight and terrain
+    adjusted_met = base_met * weight_factor * terrain_factor
     
     # Calories = MET × weight in kg × time in hours
     calories_burned = adjusted_met * body_weight_kg * time_hours
@@ -136,6 +151,32 @@ def main():
             
             # Display results
             st.subheader("📊 Results")
+            
+            # Calculate pace and intensity level
+            pace_kmh = distance / rucking_time
+            
+            # Determine intensity level
+            if pace_kmh <= 3.0:
+                intensity_level = "🟢 Easy Pace"
+                intensity_desc = "Slow walk"
+            elif pace_kmh <= 4.0:
+                intensity_level = "🟡 Moderate Pace"
+                intensity_desc = "Moderate walk"
+            elif pace_kmh <= 5.0:
+                intensity_level = "🟠 Brisk Pace"
+                intensity_desc = "Brisk walk"
+            elif pace_kmh <= 6.0:
+                intensity_level = "🔴 Fast Pace"
+                intensity_desc = "Very brisk walk"
+            elif pace_kmh <= 7.0:
+                intensity_level = "🔴 Very Fast Pace"
+                intensity_desc = "Fast walk/light jog"
+            else:
+                intensity_level = "🔴 Jogging Pace"
+                intensity_desc = "Jogging"
+            
+            # Show intensity level
+            st.info(f"**Intensity Level:** {intensity_level} ({intensity_desc})")
             
             # Main result
             st.metric(
