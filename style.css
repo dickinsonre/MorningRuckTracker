@@ -5,10 +5,9 @@
 
 /* Style the main content area */
 .main .block-container {
-    background-color: rgba(255, 255, 255, 0.92);
+    background-color: white;
     padding: 2rem;
     border-radius: 15px;
-    backdrop-filter: blur(10px);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
     margin-top: 1rem;
 }
@@ -16,13 +15,11 @@
 /* Ensure headers are readable */
 h1 {
     color: #1e3a8a !important;
-    text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.9);
     text-align: center;
 }
 
 h2, h3 {
     color: #2c3e50 !important;
-    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
 }
 
 /* Style metric cards */
