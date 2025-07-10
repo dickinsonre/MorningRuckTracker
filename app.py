@@ -66,7 +66,7 @@ def validate_inputs(body_weight, distance, carried_weight):
     return True, ""
 
 def main():
-    st.title("🎒 Rucking Calorie Calculator")
+    st.title("🎒 NS Morning Ruck Calorie Counter")
     st.markdown("Estimate calories burned during rucking based on your body weight, distance covered, and weight carried.")
     
     # Create two columns for better layout
