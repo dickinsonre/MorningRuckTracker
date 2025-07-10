@@ -75,18 +75,12 @@ def main():
     load_css()
     
     st.title("🎒 NS Morning Ruck Calorie Counter")
-    st.markdown("**Best way to begin the day!**")
     st.markdown("""
-    Approx 5 km, approx 1 hr on foot.  
-    No one fails, everyone wins.
+    **Best way to begin the day!** Approx 5 km, approx 1 hr on foot. No one fails, everyone wins.
     
-    **Meet @ gym**
+    **Meet @ gym** Bring: backpack, towel, outdoor shoes
     
-    **Bring:** backpack, towel, outdoor shoes
-    
-    ✓ Optimal zone two cardio  
-    ✓ Vital morning sunlight  
-    ✓ Visiting future attack dogs
+    ✓ Optimal zone two cardio ✓ Vital morning sunlight
     """)
     st.markdown("---")
     st.markdown("Estimate calories burned during rucking based on your body weight, distance covered, and weight carried.")
