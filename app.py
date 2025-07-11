@@ -1,10 +1,68 @@
 import streamlit as st
 import numpy as np
 
-# Load custom CSS for background image
+# Load custom CSS with your background images
 def load_css():
-    with open('style.css') as f:
-        st.markdown(f'<style>{f.read()}</style>', unsafe_allow_html=True)
+    import base64
+    
+    # Read your background images
+    with open('bg1.jpg', 'rb') as f:
+        bg1_data = base64.b64encode(f.read()).decode()
+    with open('bg2.jpg', 'rb') as f:
+        bg2_data = base64.b64encode(f.read()).decode()
+    
+    css = f"""
+    <style>
+    /* YOUR PICTURES AS BACKGROUND */
+    .stApp {{
+        background-image: url("data:image/jpeg;base64,{bg1_data}") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        background-attachment: fixed !important;
+        animation: slideshow 10s infinite !important;
+    }}
+
+    @keyframes slideshow {{
+        0%, 50% {{
+            background-image: url("data:image/jpeg;base64,{bg1_data}") !important;
+        }}
+        50%, 100% {{
+            background-image: url("data:image/jpeg;base64,{bg2_data}") !important;
+        }}
+    }}
+
+    /* Make text readable over your pictures */
+    .main .block-container {{
+        background-color: rgba(0, 0, 0, 0.7) !important;
+        padding: 2rem;
+        margin: 1rem;
+        border-radius: 15px;
+        backdrop-filter: blur(5px);
+    }}
+
+    /* White text over your pictures */
+    h1, h2, h3, p, div, span {{
+        color: white !important;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8) !important;
+    }}
+
+    /* Make input fields readable */
+    .stNumberInput > div > div > input {{
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        color: black !important;
+    }}
+
+    /* Make metrics readable */
+    .stMetric {{
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        padding: 10px !important;
+        border-radius: 8px !important;
+    }}
+    </style>
+    """
+    
+    st.markdown(css, unsafe_allow_html=True)
 
 def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, time_hours):
     """
