@@ -1,19 +1,19 @@
-/* Custom CSS for Your Background Images */
+/* Use your uploaded images as background */
 .stApp {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url("background1.jpg");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    animation: slideshow 10s infinite;
+    background-image: url("background1.jpg") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    animation: slideshow 10s infinite !important;
 }
 
 @keyframes slideshow {
     0%, 50% {
-        background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url("background1.jpg");
+        background-image: url("background1.jpg") !important;
     }
     50%, 100% {
-        background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url("background2.jpg");
+        background-image: url("background2.jpg") !important;
     }
 }
 
@@ -41,15 +41,7 @@ section[data-testid="stSidebar"], header[data-testid="stHeader"] {
     background-color: transparent !important;
 }
 
-/* Only keep the main app background with your images */
-.stApp {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url("background1.jpg") !important;
-    background-size: cover !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    background-attachment: fixed !important;
-    animation: slideshow 10s infinite !important;
-}
+
 
 /* Ensure headers are readable over images */
 h1 {
