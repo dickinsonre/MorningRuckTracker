@@ -1,6 +1,6 @@
 /* Use your uploaded images as background */
 .stApp {
-    background-image: url("background1.jpg") !important;
+    background-image: url("bg1.jpg") !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
@@ -10,10 +10,10 @@
 
 @keyframes slideshow {
     0%, 50% {
-        background-image: url("background1.jpg") !important;
+        background-image: url("bg1.jpg") !important;
     }
     50%, 100% {
-        background-image: url("background2.jpg") !important;
+        background-image: url("bg2.jpg") !important;
     }
 }
 
