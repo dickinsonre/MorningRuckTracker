@@ -17,12 +17,38 @@
     }
 }
 
-/* Style the main content area - NO WHITE BACKGROUND */
+/* Remove all white backgrounds */
 .main .block-container {
-    background-color: transparent;
+    background: none !important;
+    background-color: transparent !important;
     padding: 2rem;
-    border-radius: 15px;
     margin-top: 1rem;
+}
+
+/* Remove ALL Streamlit white backgrounds */
+.stApp > div, .main, .block-container, .element-container, 
+.stMarkdown, .stMetric, .stNumberInput, .stSelectbox,
+.stInfo, .stSuccess, .stWarning, .stError,
+div[data-testid="stSidebar"], div[data-testid="stHeader"],
+div[data-testid="stToolbar"], div[data-testid="stDecoration"],
+section[data-testid="stSidebar"], header[data-testid="stHeader"] {
+    background: none !important;
+    background-color: transparent !important;
+}
+
+/* Force remove any remaining white backgrounds */
+* {
+    background-color: transparent !important;
+}
+
+/* Only keep the main app background with your images */
+.stApp {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url("background1.jpg") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    animation: slideshow 10s infinite !important;
 }
 
 /* Ensure headers are readable over images */
