@@ -1,4 +1,4 @@
-/* Use your uploaded images as background */
+/* YOUR PICTURES AS BACKGROUND */
 .stApp {
     background-image: url("bg1.jpg") !important;
     background-size: cover !important;
@@ -17,7 +17,7 @@
     }
 }
 
-/* Add readable text area over your images */
+/* Make text readable over your pictures */
 .main .block-container {
     background-color: rgba(0, 0, 0, 0.7) !important;
     padding: 2rem;
@@ -26,14 +26,10 @@
     backdrop-filter: blur(5px);
 }
 
-/* Keep background images visible but make text readable */
-.stApp > div, .main, .element-container, 
-.stMarkdown, .stMetric, .stNumberInput, .stSelectbox,
-.stInfo, .stSuccess, .stWarning, .stError,
-div[data-testid="stSidebar"], div[data-testid="stHeader"],
-div[data-testid="stToolbar"], div[data-testid="stDecoration"],
-section[data-testid="stSidebar"], header[data-testid="stHeader"] {
-    background-color: transparent !important;
+/* White text over your pictures */
+h1, h2, h3, p, div, span {
+    color: white !important;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8) !important;
 }
 
 /* Make input fields readable */
@@ -47,38 +43,4 @@ section[data-testid="stSidebar"], header[data-testid="stHeader"] {
     background-color: rgba(255, 255, 255, 0.2) !important;
     padding: 10px !important;
     border-radius: 8px !important;
-}
-
-
-
-/* Ensure headers are readable over images */
-h1 {
-    color: white !important;
-    text-align: center;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-}
-
-h2, h3 {
-    color: white !important;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-}
-
-/* Make all text readable over images */
-.stApp * {
-    color: white !important;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-}
-
-/* Style metric cards */
-.metric-container {
-    background-color: rgba(255, 255, 255, 0.8);
-    border-radius: 10px;
-    padding: 1rem;
-    backdrop-filter: blur(5px);
-}
-
-/* Style sidebar if present */
-.stSidebar {
-    background-color: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(10px);
 }
