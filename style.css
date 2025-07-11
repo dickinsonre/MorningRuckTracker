@@ -1,15 +1,30 @@
-/* Custom CSS for Black App Background */
+/* Custom CSS for Slideshow Background */
 .stApp {
-    background-color: #000000;
+    background-image: url("background1.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    animation: slideshow 10s infinite;
+}
+
+@keyframes slideshow {
+    0%, 50% {
+        background-image: url("background1.jpg");
+    }
+    50%, 100% {
+        background-image: url("background2.jpg");
+    }
 }
 
 /* Style the main content area */
 .main .block-container {
-    background-color: white;
+    background-color: rgba(255, 255, 255, 0.95);
     padding: 2rem;
     border-radius: 15px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     margin-top: 1rem;
+    backdrop-filter: blur(10px);
 }
 
 /* Ensure headers are readable */
