@@ -6,24 +6,35 @@ def load_css():
     css = """
     <style>
     .stApp {
-        background-color: #f0f2f6;
+        background-color: black;
     }
     
     .main .block-container {
-        background-color: white;
+        background-color: black;
         padding: 2rem;
         border-radius: 10px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        border: 2px solid #333;
         margin-top: 1rem;
     }
     
-    h1 {
-        color: #1f4e79;
-        text-align: center;
+    h1, h2, h3, p, div, span, .stMarkdown {
+        color: red !important;
     }
     
-    h2, h3 {
-        color: #2c3e50;
+    .stNumberInput > div > div > input {
+        background-color: #333 !important;
+        color: red !important;
+        border: 1px solid red !important;
+    }
+    
+    .stMetric {
+        background-color: #111 !important;
+        border: 1px solid #333 !important;
+        color: red !important;
+    }
+    
+    .stMetric > div > div {
+        color: red !important;
     }
     </style>
     """
