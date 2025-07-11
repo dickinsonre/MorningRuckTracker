@@ -17,28 +17,36 @@
     }
 }
 
-/* Remove all white backgrounds */
+/* Add readable text area over your images */
 .main .block-container {
-    background: none !important;
-    background-color: transparent !important;
+    background-color: rgba(0, 0, 0, 0.7) !important;
     padding: 2rem;
-    margin-top: 1rem;
+    margin: 1rem;
+    border-radius: 15px;
+    backdrop-filter: blur(5px);
 }
 
-/* Remove ALL Streamlit white backgrounds */
-.stApp > div, .main, .block-container, .element-container, 
+/* Keep background images visible but make text readable */
+.stApp > div, .main, .element-container, 
 .stMarkdown, .stMetric, .stNumberInput, .stSelectbox,
 .stInfo, .stSuccess, .stWarning, .stError,
 div[data-testid="stSidebar"], div[data-testid="stHeader"],
 div[data-testid="stToolbar"], div[data-testid="stDecoration"],
 section[data-testid="stSidebar"], header[data-testid="stHeader"] {
-    background: none !important;
     background-color: transparent !important;
 }
 
-/* Force remove any remaining white backgrounds */
-* {
-    background-color: transparent !important;
+/* Make input fields readable */
+.stNumberInput > div > div > input {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    color: black !important;
+}
+
+/* Make metrics readable */
+.stMetric {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    padding: 10px !important;
+    border-radius: 8px !important;
 }
 
 
