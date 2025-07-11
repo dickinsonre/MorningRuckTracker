@@ -18,23 +18,23 @@ def load_css():
     }
     
     h1, h2, h3, p, div, span, .stMarkdown {
-        color: red !important;
+        color: yellow !important;
     }
     
     .stNumberInput > div > div > input {
         background-color: #333 !important;
-        color: red !important;
-        border: 1px solid red !important;
+        color: yellow !important;
+        border: 1px solid yellow !important;
     }
     
     .stMetric {
         background-color: #111 !important;
         border: 1px solid #333 !important;
-        color: red !important;
+        color: yellow !important;
     }
     
     .stMetric > div > div {
-        color: red !important;
+        color: yellow !important;
     }
     </style>
     """
