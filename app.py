@@ -1,76 +1,41 @@
 import streamlit as st
 import numpy as np
 
-# Load custom CSS with backpack background
+# Load custom CSS
 def load_css():
-    # Create backpack SVG as background
-    backpack_svg = """
-    <svg width="100" height="120" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
-        <!-- Main backpack body -->
-        <rect x="20" y="30" width="60" height="80" rx="8" fill="#4a4a4a" stroke="#666" stroke-width="2"/>
-        <!-- Top flap -->
-        <rect x="15" y="25" width="70" height="15" rx="7" fill="#555" stroke="#777" stroke-width="2"/>
-        <!-- Shoulder straps -->
-        <rect x="10" y="35" width="8" height="50" rx="4" fill="#333" stroke="#555" stroke-width="1"/>
-        <rect x="82" y="35" width="8" height="50" rx="4" fill="#333" stroke="#555" stroke-width="1"/>
-        <!-- Buckles -->
-        <rect x="12" y="40" width="4" height="6" fill="#888"/>
-        <rect x="84" y="40" width="4" height="6" fill="#888"/>
-        <!-- Side pockets -->
-        <ellipse cx="15" cy="60" rx="6" ry="15" fill="#3a3a3a" stroke="#555" stroke-width="1"/>
-        <ellipse cx="85" cy="60" rx="6" ry="15" fill="#3a3a3a" stroke="#555" stroke-width="1"/>
-        <!-- Front pocket -->
-        <rect x="30" y="50" width="40" height="25" rx="5" fill="#3a3a3a" stroke="#555" stroke-width="1"/>
-        <!-- Zipper -->
-        <line x1="35" y1="55" x2="65" y2="55" stroke="#888" stroke-width="2"/>
-    </svg>
-    """
-    
-    # Convert SVG to base64
-    import base64
-    backpack_b64 = base64.b64encode(backpack_svg.encode()).decode()
-    
-    css = f"""
+    css = """
     <style>
-    .stApp {{
+    .stApp {
         background-color: black;
-        background-image: url("data:image/svg+xml;base64,{backpack_b64}");
-        background-repeat: repeat;
-        background-size: 150px 180px;
-        background-position: center;
-        background-attachment: fixed;
-        opacity: 1;
-    }}
+    }
     
-    .main .block-container {{
-        background-color: rgba(0, 0, 0, 0.85);
+    .main .block-container {
+        background-color: black;
         padding: 2rem;
         border-radius: 10px;
         border: 2px solid #333;
         margin-top: 1rem;
-        backdrop-filter: blur(2px);
-    }}
+    }
     
-    h1, h2, h3, p, div, span, .stMarkdown {{
+    h1, h2, h3, p, div, span, .stMarkdown {
         color: yellow !important;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8) !important;
-    }}
+    }
     
-    .stNumberInput > div > div > input {{
-        background-color: rgba(51, 51, 51, 0.9) !important;
+    .stNumberInput > div > div > input {
+        background-color: #333 !important;
         color: yellow !important;
         border: 1px solid yellow !important;
-    }}
+    }
     
-    .stMetric {{
-        background-color: rgba(17, 17, 17, 0.9) !important;
+    .stMetric {
+        background-color: #111 !important;
         border: 1px solid #333 !important;
         color: yellow !important;
-    }}
+    }
     
-    .stMetric > div > div {{
+    .stMetric > div > div {
         color: yellow !important;
-    }}
+    }
     </style>
     """
     st.markdown(css, unsafe_allow_html=True)
