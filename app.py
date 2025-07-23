@@ -15,6 +15,8 @@ def load_css():
         border-radius: 10px;
         border: 2px solid #333;
         margin-top: 1rem;
+        max-width: 1200px !important;
+        width: 100% !important;
     }
     
     h1, h2, h3, p, div, span, .stMarkdown {
