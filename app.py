@@ -15,7 +15,7 @@ def load_css():
         border-radius: 10px;
         border: 2px solid #333;
         margin-top: 1rem;
-        max-width: 1200px !important;
+        max-width: 1800px !important;
         width: 100% !important;
     }
     
