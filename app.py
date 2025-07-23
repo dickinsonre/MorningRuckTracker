@@ -75,7 +75,7 @@ def load_css():
     """
     st.markdown(css, unsafe_allow_html=True)
 
-def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, time_hours):
+def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, rucking_speed_kmh, time_hours):
     """
     Calculate calories burned during rucking using metabolic equations.
     
@@ -83,13 +83,14 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ti
         body_weight_kg (float): Body weight in kilograms
         distance_km (float): Distance covered in kilometers
         carried_weight_kg (float): Additional weight carried in kilograms
+        rucking_speed_kmh (float): Rucking speed in km/hr
         time_hours (float): Time spent rucking in hours
     
     Returns:
         float: Estimated calories burned
     """
-    # Calculate pace (km/h) to determine intensity
-    pace_kmh = distance_km / time_hours
+    # Use the provided rucking speed to determine intensity
+    pace_kmh = rucking_speed_kmh
     
     # Determine base MET value based on pace
     if pace_kmh <= 3.0:
@@ -203,6 +204,15 @@ def main():
             help="Enter the weight of your pack and gear"
         )
         
+        rucking_speed = st.number_input(
+            "Rucking Speed (km/hr)",
+            min_value=1.0,
+            max_value=15.0,
+            value=5.0,
+            step=0.1,
+            help="Enter your walking/rucking speed in kilometers per hour"
+        )
+        
         rucking_time = st.number_input(
             "Rucking Time (hours)",
             min_value=0.1,
@@ -216,13 +226,13 @@ def main():
         is_valid, error_message = validate_inputs(body_weight, distance, carried_weight, rucking_time)
         
         if is_valid:
-            calories = calculate_calories_burned(body_weight, distance, carried_weight, rucking_time)
+            calories = calculate_calories_burned(body_weight, distance, carried_weight, rucking_speed, rucking_time)
             
             # Display results
             st.subheader("📊 Results")
             
-            # Calculate pace and intensity level
-            pace_kmh = distance / rucking_time
+            # Use the user-provided rucking speed for intensity level
+            pace_kmh = rucking_speed
             
             # Determine intensity level
             if pace_kmh <= 3.0:
