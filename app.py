@@ -244,10 +244,23 @@ def main():
             
             with col_met2:
                 weight_ratio = (carried_weight / body_weight) * 100
+                
+                # Determine load level indicator
+                if weight_ratio <= 15:
+                    load_indicator = "🟢 Beginner"
+                elif weight_ratio <= 25:
+                    load_indicator = "🟡 Intermediate"
+                elif weight_ratio <= 35:
+                    load_indicator = "🟠 Advanced"
+                elif weight_ratio <= 50:
+                    load_indicator = "🔴 Military"
+                else:
+                    load_indicator = "⚠️ Extreme"
+                
                 st.metric(
-                    label="Load Percentage",
+                    label=f"Load Percentage {load_indicator}",
                     value=f"{weight_ratio:.1f}%",
-                    help="Carried weight as percentage of body weight"
+                    help="Carried weight as percentage of body weight with difficulty level"
                 )
             
             with col_met3:
