@@ -11,11 +11,11 @@ def load_css():
     
     .main .block-container {
         background-color: black;
-        padding: 2rem;
+        padding: 1rem;
         border-radius: 10px;
         border: 2px solid #333;
-        margin-top: 1rem;
-        max-width: 1800px !important;
+        margin-top: 0.5rem;
+        max-width: 100% !important;
         width: 100% !important;
     }
     
@@ -23,20 +23,126 @@ def load_css():
         color: yellow !important;
     }
     
+    h1 {
+        font-size: 1.8rem !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    h2 {
+        font-size: 1.4rem !important;
+        margin-bottom: 0.8rem !important;
+    }
+    
+    h3 {
+        font-size: 1.2rem !important;
+        margin-bottom: 0.6rem !important;
+    }
+    
     .stNumberInput > div > div > input {
         background-color: #333 !important;
         color: yellow !important;
         border: 1px solid yellow !important;
+        font-size: 16px !important;
+        padding: 0.5rem !important;
     }
     
     .stMetric {
         background-color: #111 !important;
         border: 1px solid #333 !important;
         color: yellow !important;
+        margin-bottom: 0.5rem !important;
     }
     
     .stMetric > div > div {
         color: yellow !important;
+    }
+    
+    .stMetric [data-testid="metric-container"] > div {
+        font-size: 0.9rem !important;
+    }
+    
+    .stMetric [data-testid="metric-container"] > div > div {
+        font-size: 1.2rem !important;
+    }
+    
+    /* Mobile responsive adjustments */
+    @media (max-width: 768px) {
+        .main .block-container {
+            padding: 0.5rem;
+            margin: 0;
+        }
+        
+        h1 {
+            font-size: 1.5rem !important;
+            text-align: center;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        h2 {
+            font-size: 1.2rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        h3 {
+            font-size: 1.1rem !important;
+            margin-bottom: 0.4rem !important;
+        }
+        
+        .stNumberInput label {
+            font-size: 0.9rem !important;
+        }
+        
+        .stNumberInput > div > div > input {
+            font-size: 16px !important;
+            padding: 0.75rem !important;
+            width: 100% !important;
+        }
+        
+        .stMetric [data-testid="metric-container"] > div {
+            font-size: 0.8rem !important;
+        }
+        
+        .stMetric [data-testid="metric-container"] > div > div {
+            font-size: 1.0rem !important;
+        }
+        
+        /* Make columns stack on mobile */
+        .stColumns > div[data-testid="column"] {
+            width: 100% !important;
+            flex: none !important;
+            margin-bottom: 1rem;
+        }
+        
+        /* Reduce spacing between elements */
+        .element-container {
+            margin-bottom: 0.5rem !important;
+        }
+        
+        /* Compact metrics on mobile */
+        .stMetric {
+            margin-bottom: 0.3rem !important;
+            padding: 0.5rem !important;
+        }
+    }
+    
+    /* iPhone specific optimizations */
+    @media (max-width: 480px) {
+        .main .block-container {
+            padding: 0.25rem;
+            border: 1px solid #333;
+        }
+        
+        h1 {
+            font-size: 1.3rem !important;
+        }
+        
+        .stNumberInput > div > div > input {
+            padding: 0.5rem !important;
+        }
+        
+        .stMetric [data-testid="metric-container"] > div > div {
+            font-size: 0.9rem !important;
+        }
     }
     </style>
     """
@@ -137,8 +243,9 @@ def main():
     st.markdown("---")
     st.markdown("Estimate calories burned during rucking based on your body weight, distance covered, and weight carried.")
     
-    # Create two columns for better layout
-    col1, col2 = st.columns([2, 1])
+    # Responsive layout - single column on mobile, two columns on desktop
+    # Check screen size using CSS media queries (handled in CSS)
+    col1, col2 = st.columns([3, 2])
     
     with col1:
         st.subheader("Input Parameters")
