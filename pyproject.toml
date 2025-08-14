@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.11"
 dependencies = [
+    "datetime>=5.5",
     "numpy>=2.3.1",
+    "requests>=2.32.4",
     "streamlit>=1.46.1",
 ]

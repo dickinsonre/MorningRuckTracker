@@ -1,5 +1,8 @@
 import streamlit as st
 import numpy as np
+import requests
+import json
+from datetime import datetime, timedelta
 
 # Load custom CSS
 def load_css():
@@ -203,6 +206,202 @@ def km_to_miles(km):
     """Convert kilometers to miles"""
     return km * 0.621371
 
+def calculate_heart_rate_zones(age):
+    """
+    Calculate heart rate zones based on age.
+    
+    Args:
+        age (int): Age in years
+    
+    Returns:
+        dict: Heart rate zones with descriptions
+    """
+    max_hr = 220 - age
+    
+    zones = {
+        "Zone 1 (50-60%)": {
+            "range": f"{int(max_hr * 0.5)}-{int(max_hr * 0.6)} bpm",
+            "description": "Recovery/Active Recovery",
+            "intensity": "Very Light"
+        },
+        "Zone 2 (60-70%)": {
+            "range": f"{int(max_hr * 0.6)}-{int(max_hr * 0.7)} bpm",
+            "description": "Aerobic Base/Fat Burning",
+            "intensity": "Light"
+        },
+        "Zone 3 (70-80%)": {
+            "range": f"{int(max_hr * 0.7)}-{int(max_hr * 0.8)} bpm",
+            "description": "Aerobic/Endurance",
+            "intensity": "Moderate"
+        },
+        "Zone 4 (80-90%)": {
+            "range": f"{int(max_hr * 0.8)}-{int(max_hr * 0.9)} bpm",
+            "description": "Lactate Threshold",
+            "intensity": "Hard"
+        },
+        "Zone 5 (90-100%)": {
+            "range": f"{int(max_hr * 0.9)}-{max_hr} bpm",
+            "description": "Neuromuscular Power",
+            "intensity": "Maximum"
+        }
+    }
+    
+    return zones, max_hr
+
+def apply_weather_adjustment(base_calories, temperature_c, humidity_percent):
+    """
+    Apply weather adjustments to calorie burn.
+    
+    Args:
+        base_calories (float): Base calorie calculation
+        temperature_c (float): Temperature in Celsius
+        humidity_percent (float): Humidity percentage
+    
+    Returns:
+        tuple: (adjusted_calories, adjustment_factor, description)
+    """
+    adjustment_factor = 1.0
+    conditions = []
+    
+    # Temperature adjustments
+    if temperature_c < 0:
+        adjustment_factor += 0.15  # Cold weather increases energy expenditure
+        conditions.append("cold weather")
+    elif temperature_c > 25:
+        adjustment_factor += 0.10  # Hot weather increases energy expenditure
+        conditions.append("hot weather")
+    elif temperature_c > 30:
+        adjustment_factor += 0.20  # Very hot weather
+        conditions.append("very hot weather")
+    
+    # Humidity adjustments
+    if humidity_percent > 70:
+        adjustment_factor += 0.05  # High humidity increases effort
+        conditions.append("high humidity")
+    elif humidity_percent > 85:
+        adjustment_factor += 0.10  # Very high humidity
+        conditions.append("very high humidity")
+    
+    # Combined extreme conditions
+    if temperature_c > 30 and humidity_percent > 80:
+        adjustment_factor += 0.05  # Additional for extreme heat + humidity
+        conditions.append("extreme conditions")
+    
+    adjusted_calories = base_calories * adjustment_factor
+    
+    if conditions:
+        description = f"Increased due to {', '.join(conditions)}"
+    else:
+        description = "Standard conditions"
+    
+    return adjusted_calories, adjustment_factor, description
+
+def calculate_sleep_impact(rucking_time, intensity_level, time_of_day="morning"):
+    """
+    Calculate how rucking affects sleep quality.
+    
+    Args:
+        rucking_time (float): Duration in hours
+        intensity_level (str): Intensity level from pace
+        time_of_day (str): When the ruck happens
+    
+    Returns:
+        dict: Sleep impact analysis
+    """
+    sleep_score = 7.0  # Base sleep quality score out of 10
+    
+    # Duration impact
+    if rucking_time <= 0.5:
+        duration_impact = 0.5
+    elif rucking_time <= 1.0:
+        duration_impact = 1.0
+    elif rucking_time <= 1.5:
+        duration_impact = 1.2
+    else:
+        duration_impact = 1.0  # Diminishing returns
+    
+    # Intensity impact
+    intensity_multiplier = {
+        "Easy Pace": 0.8,
+        "Moderate Pace": 1.0,
+        "Brisk Pace": 1.2,
+        "Fast Pace": 1.4,
+        "Very Fast Pace": 1.3,  # Too intense can hurt sleep
+        "Jogging Pace": 1.2
+    }.get(intensity_level.split(" ")[1] + " " + intensity_level.split(" ")[2], 1.0)
+    
+    # Time of day impact
+    time_multiplier = {
+        "morning": 1.2,    # Morning exercise improves sleep
+        "afternoon": 1.0,   # Neutral
+        "evening": 0.7      # Evening exercise can disrupt sleep
+    }.get(time_of_day, 1.0)
+    
+    # Calculate final sleep score
+    sleep_score += (duration_impact * intensity_multiplier * time_multiplier - 1.0)
+    sleep_score = max(1.0, min(10.0, sleep_score))  # Clamp between 1-10
+    
+    # Generate recommendations
+    recommendations = []
+    
+    if sleep_score >= 8.0:
+        sleep_quality = "Excellent sleep enhancement expected"
+        recommendations = [
+            "Perfect timing and intensity for sleep quality",
+            "Continue this routine for optimal rest",
+            "You should feel well-rested tomorrow"
+        ]
+    elif sleep_score >= 7.0:
+        sleep_quality = "Good sleep quality expected"
+        recommendations = [
+            "Should improve sleep onset and depth",
+            "Great for establishing healthy sleep patterns",
+            "May help with stress reduction"
+        ]
+    elif sleep_score >= 6.0:
+        sleep_quality = "Moderate sleep improvement"
+        recommendations = [
+            "Some sleep benefits expected",
+            "Consider adjusting intensity or timing",
+            "Stay hydrated for better recovery"
+        ]
+    else:
+        sleep_quality = "Potential sleep disruption"
+        recommendations = [
+            "High intensity may affect sleep onset",
+            "Consider morning sessions instead",
+            "Allow 3+ hours before bedtime if evening"
+        ]
+    
+    return {
+        "score": sleep_score,
+        "quality": sleep_quality,
+        "recommendations": recommendations,
+        "factors": {
+            "duration": f"{duration_impact:.1f}x",
+            "intensity": f"{intensity_multiplier:.1f}x",
+            "timing": f"{time_multiplier:.1f}x"
+        }
+    }
+
+def get_weather_forecast(api_key=None):
+    """
+    Get weather forecast for tomorrow's ruck.
+    This is a placeholder function - would need actual weather API integration.
+    
+    Returns:
+        dict: Weather forecast data
+    """
+    # For demonstration - in production, would use actual weather API
+    return {
+        "temperature": 22,
+        "humidity": 65,
+        "conditions": "Partly Cloudy",
+        "wind_speed": 8,
+        "precipitation_chance": 20,
+        "recommendation": "Great conditions for rucking!"
+    }
+
 def validate_inputs(body_weight, distance, carried_weight, time_hours):
     """
     Validate user inputs for reasonable ranges.
@@ -296,11 +495,55 @@ def main():
             help="Enter the time spent rucking in hours"
         )
         
+        # New advanced inputs
+        st.subheader("Advanced Settings")
+        
+        col_adv1, col_adv2 = st.columns(2)
+        
+        with col_adv1:
+            age = st.number_input(
+                "Your Age (years)",
+                min_value=15,
+                max_value=80,
+                value=30,
+                step=1,
+                help="Used to calculate heart rate zones"
+            )
+            
+            temperature = st.number_input(
+                "Temperature (°C)",
+                min_value=-20,
+                max_value=50,
+                value=22,
+                step=1,
+                help="Current or expected temperature"
+            )
+        
+        with col_adv2:
+            humidity = st.number_input(
+                "Humidity (%)",
+                min_value=0,
+                max_value=100,
+                value=65,
+                step=5,
+                help="Current or expected humidity percentage"
+            )
+            
+            time_of_day = st.selectbox(
+                "Time of Day",
+                options=["morning", "afternoon", "evening"],
+                index=0,
+                help="When you plan to ruck - affects sleep impact analysis"
+            )
+        
         # Real-time calculation
         is_valid, error_message = validate_inputs(body_weight, distance, carried_weight, rucking_time)
         
         if is_valid:
-            calories = calculate_calories_burned(body_weight, distance, carried_weight, rucking_speed, rucking_time)
+            base_calories = calculate_calories_burned(body_weight, distance, carried_weight, rucking_speed, rucking_time)
+            
+            # Apply weather adjustments
+            adjusted_calories, weather_factor, weather_desc = apply_weather_adjustment(base_calories, temperature, humidity)
             
             # Display results
             st.subheader("📊 Results")
@@ -331,11 +574,16 @@ def main():
             # Show intensity level
             st.info(f"**Intensity Level:** {intensity_level} ({intensity_desc})")
             
+            # Weather adjustment info
+            if weather_factor > 1.0:
+                st.info(f"🌡️ **Weather Adjustment:** +{((weather_factor-1)*100):.0f}% calories ({weather_desc})")
+            
             # Main result
             st.metric(
-                label="Estimated Calories Burned",
-                value=f"{calories:.0f} cal",
-                help="Estimated calories burned during your ruck"
+                label="Weather-Adjusted Calories Burned",
+                value=f"{adjusted_calories:.0f} cal",
+                delta=f"+{adjusted_calories-base_calories:.0f} cal" if weather_factor > 1.0 else None,
+                help="Calories adjusted for weather conditions"
             )
             
             # Additional metrics
@@ -382,19 +630,19 @@ def main():
             col_met4, col_met5, col_met6 = st.columns(3)
             
             with col_met4:
-                calories_per_km = calories / distance
+                calories_per_km = adjusted_calories / distance
                 st.metric(
                     label="Calories per km",
                     value=f"{calories_per_km:.0f} cal/km",
-                    help="Calories burned per kilometer"
+                    help="Weather-adjusted calories burned per kilometer"
                 )
             
             with col_met5:
-                calories_per_hour = calories / rucking_time
+                calories_per_hour = adjusted_calories / rucking_time
                 st.metric(
                     label="Calories per hour",
                     value=f"{calories_per_hour:.0f} cal/h",
-                    help="Calories burned per hour"
+                    help="Weather-adjusted calories burned per hour"
                 )
             
             with col_met6:
@@ -405,6 +653,115 @@ def main():
                     help="Minutes per kilometer"
                 )
             
+            # Advanced Features Section
+            st.markdown("---")
+            st.subheader("💗 Heart Rate Zones")
+            
+            heart_rate_zones, max_hr = calculate_heart_rate_zones(age)
+            
+            st.write(f"**Maximum Heart Rate:** {max_hr} bpm (based on age {age})")
+            
+            # Display heart rate zones in columns
+            zone_cols = st.columns(2)
+            zone_items = list(heart_rate_zones.items())
+            
+            for i, (zone_name, zone_data) in enumerate(zone_items):
+                col_idx = i % 2
+                with zone_cols[col_idx]:
+                    # Color code based on zone
+                    if "Zone 2" in zone_name:
+                        st.success(f"**{zone_name}** 🎯")  # Highlight Zone 2 for rucking
+                    else:
+                        st.info(f"**{zone_name}**")
+                    st.write(f"❤️ {zone_data['range']}")
+                    st.write(f"📋 {zone_data['description']}")
+                    st.write(f"⚡ {zone_data['intensity']}")
+            
+            st.info("🎯 **Zone 2 is ideal for rucking** - builds aerobic base and burns fat efficiently!")
+            
+            # Sleep Impact Analysis
+            st.markdown("---")
+            st.subheader("😴 Sleep Impact Analysis")
+            
+            sleep_analysis = calculate_sleep_impact(rucking_time, intensity_level, time_of_day)
+            
+            col_sleep1, col_sleep2 = st.columns([1, 1])
+            
+            with col_sleep1:
+                # Sleep quality score with color coding
+                score = sleep_analysis["score"]
+                if score >= 8.0:
+                    st.success(f"**Sleep Quality Score: {score:.1f}/10**")
+                elif score >= 7.0:
+                    st.info(f"**Sleep Quality Score: {score:.1f}/10**")
+                elif score >= 6.0:
+                    st.warning(f"**Sleep Quality Score: {score:.1f}/10**")
+                else:
+                    st.error(f"**Sleep Quality Score: {score:.1f}/10**")
+                
+                st.write(f"**Expected Impact:** {sleep_analysis['quality']}")
+                
+                st.write("**Contributing Factors:**")
+                for factor, value in sleep_analysis["factors"].items():
+                    st.write(f"• {factor.capitalize()}: {value}")
+            
+            with col_sleep2:
+                st.write("**Sleep Recommendations:**")
+                for rec in sleep_analysis["recommendations"]:
+                    st.write(f"• {rec}")
+            
+            # Weather Forecast
+            st.markdown("---")
+            st.subheader("🌤️ Tomorrow's Weather Forecast")
+            
+            weather = get_weather_forecast()
+            
+            col_weather1, col_weather2, col_weather3 = st.columns(3)
+            
+            with col_weather1:
+                st.metric(
+                    label="Temperature",
+                    value=f"{weather['temperature']}°C",
+                    help="Expected temperature"
+                )
+                st.metric(
+                    label="Humidity",
+                    value=f"{weather['humidity']}%",
+                    help="Expected humidity"
+                )
+            
+            with col_weather2:
+                st.metric(
+                    label="Wind Speed",
+                    value=f"{weather['wind_speed']} km/h",
+                    help="Expected wind speed"
+                )
+                st.metric(
+                    label="Rain Chance",
+                    value=f"{weather['precipitation_chance']}%",
+                    help="Chance of precipitation"
+                )
+            
+            with col_weather3:
+                st.write("**Conditions:**")
+                st.write(f"🌤️ {weather['conditions']}")
+                st.write("**Recommendation:**")
+                st.write(f"✅ {weather['recommendation']}")
+                
+                # Calculate tomorrow's calorie adjustment
+                tomorrow_calories, tomorrow_factor, tomorrow_desc = apply_weather_adjustment(
+                    base_calories, weather['temperature'], weather['humidity']
+                )
+                
+                if tomorrow_factor != weather_factor:
+                    st.write("**Tomorrow's Adjustment:**")
+                    if tomorrow_factor > weather_factor:
+                        st.write(f"🔥 +{((tomorrow_factor-weather_factor)*100):.0f}% more calories expected")
+                    elif tomorrow_factor < weather_factor:
+                        st.write(f"❄️ {((weather_factor-tomorrow_factor)*100):.0f}% fewer calories expected")
+                else:
+                    st.write("📊 Similar calorie burn expected")
+        
         else:
             st.error(f"❌ Input Error: {error_message}")
     
