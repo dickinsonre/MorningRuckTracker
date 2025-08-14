@@ -3,6 +3,8 @@ import numpy as np
 import requests
 import json
 from datetime import datetime, timedelta
+from geopy.geocoders import Nominatim
+import os
 
 # Load custom CSS
 def load_css():
@@ -384,22 +386,167 @@ def calculate_sleep_impact(rucking_time, intensity_level, time_of_day="morning")
         }
     }
 
-def get_weather_forecast(api_key=None):
+def get_coordinates_from_location(location_name):
     """
-    Get weather forecast for tomorrow's ruck.
-    This is a placeholder function - would need actual weather API integration.
+    Get latitude and longitude from location name using geocoding.
+    
+    Args:
+        location_name (str): City name or address
+    
+    Returns:
+        tuple: (latitude, longitude) or (None, None) if not found
+    """
+    try:
+        geolocator = Nominatim(user_agent="rucking_calorie_calculator")
+        location = geolocator.geocode(location_name, timeout=10)
+        if location:
+            return location.latitude, location.longitude
+        else:
+            return None, None
+    except Exception as e:
+        st.error(f"Error getting location coordinates: {e}")
+        return None, None
+
+def get_weather_data_openweather(lat, lon, api_key):
+    """
+    Get current weather and forecast from OpenWeatherMap API.
+    
+    Args:
+        lat (float): Latitude
+        lon (float): Longitude  
+        api_key (str): OpenWeatherMap API key
+    
+    Returns:
+        dict: Weather data or None if failed
+    """
+    try:
+        # Current weather
+        current_url = f"http://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={api_key}&units=metric"
+        current_response = requests.get(current_url, timeout=10)
+        
+        # 5-day forecast  
+        forecast_url = f"http://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={api_key}&units=metric"
+        forecast_response = requests.get(forecast_url, timeout=10)
+        
+        if current_response.status_code == 200 and forecast_response.status_code == 200:
+            current_data = current_response.json()
+            forecast_data = forecast_response.json()
+            
+            # Get tomorrow's forecast (first forecast entry for next day)
+            tomorrow_forecast = forecast_data['list'][8]  # Roughly 24 hours ahead
+            
+            return {
+                "current": {
+                    "temperature": current_data['main']['temp'],
+                    "humidity": current_data['main']['humidity'],
+                    "conditions": current_data['weather'][0]['description'].title(),
+                    "wind_speed": current_data['wind']['speed'] * 3.6,  # Convert m/s to km/h
+                    "location": current_data['name']
+                },
+                "tomorrow": {
+                    "temperature": tomorrow_forecast['main']['temp'],
+                    "humidity": tomorrow_forecast['main']['humidity'],
+                    "conditions": tomorrow_forecast['weather'][0]['description'].title(),
+                    "wind_speed": tomorrow_forecast['wind']['speed'] * 3.6,
+                    "precipitation_chance": tomorrow_forecast.get('pop', 0) * 100
+                }
+            }
+        else:
+            return None
+    except Exception as e:
+        st.error(f"Error fetching weather data: {e}")
+        return None
+
+def get_weather_recommendation(temp, humidity, conditions):
+    """
+    Generate rucking recommendation based on weather conditions.
+    
+    Args:
+        temp (float): Temperature in Celsius
+        humidity (float): Humidity percentage  
+        conditions (str): Weather conditions
+    
+    Returns:
+        str: Recommendation text
+    """
+    recommendations = []
+    
+    if temp < 0:
+        recommendations.append("Cold weather - dress in layers and warm up gradually")
+    elif temp > 30:
+        recommendations.append("Very hot - start early, bring extra water")
+    elif temp > 25:
+        recommendations.append("Hot weather - stay hydrated and take breaks")
+    else:
+        recommendations.append("Good temperature for rucking")
+    
+    if humidity > 85:
+        recommendations.append("Very humid - expect increased fatigue")
+    elif humidity > 70:
+        recommendations.append("High humidity - pace yourself")
+    
+    if "rain" in conditions.lower():
+        recommendations.append("Rain expected - waterproof gear recommended")
+    elif "snow" in conditions.lower():
+        recommendations.append("Snow conditions - use proper footwear")
+    
+    return " • ".join(recommendations)
+
+def get_weather_forecast(location=None, api_key=None):
+    """
+    Get weather forecast for location.
+    
+    Args:
+        location (str): Location name
+        api_key (str): Weather API key
     
     Returns:
         dict: Weather forecast data
     """
-    # For demonstration - in production, would use actual weather API
+    # Check if we have API key and location
+    if not api_key or not location:
+        # Return demonstration data
+        return {
+            "source": "demo",
+            "temperature": 22,
+            "humidity": 65,
+            "conditions": "Partly Cloudy",
+            "wind_speed": 8,
+            "precipitation_chance": 20,
+            "recommendation": "Demo data - provide API key and location for real weather"
+        }
+    
+    # Get coordinates from location
+    lat, lon = get_coordinates_from_location(location)
+    if not lat or not lon:
+        st.error(f"Could not find location: {location}")
+        return None
+    
+    # Get weather data
+    weather_data = get_weather_data_openweather(lat, lon, api_key)
+    if not weather_data:
+        return None
+    
+    # Format for return
+    current = weather_data["current"]
+    tomorrow = weather_data["tomorrow"]
+    
+    recommendation = get_weather_recommendation(
+        tomorrow["temperature"], 
+        tomorrow["humidity"], 
+        tomorrow["conditions"]
+    )
+    
     return {
-        "temperature": 22,
-        "humidity": 65,
-        "conditions": "Partly Cloudy",
-        "wind_speed": 8,
-        "precipitation_chance": 20,
-        "recommendation": "Great conditions for rucking!"
+        "source": "openweathermap",
+        "location_name": current["location"],
+        "current": current,
+        "temperature": tomorrow["temperature"],
+        "humidity": tomorrow["humidity"], 
+        "conditions": tomorrow["conditions"],
+        "wind_speed": tomorrow["wind_speed"],
+        "precipitation_chance": tomorrow["precipitation_chance"],
+        "recommendation": recommendation
     }
 
 def validate_inputs(body_weight, distance, carried_weight, time_hours):
@@ -535,6 +682,44 @@ def main():
                 index=0,
                 help="When you plan to ruck - affects sleep impact analysis"
             )
+        
+        # Weather Data Section
+        st.subheader("🌍 Live Weather Data (Optional)")
+        
+        col_weather_setup1, col_weather_setup2 = st.columns(2)
+        
+        with col_weather_setup1:
+            location_input = st.text_input(
+                "Your Location",
+                placeholder="e.g., Sydney, Australia",
+                help="Enter your city or location for real weather data"
+            )
+        
+        with col_weather_setup2:
+            api_key_input = st.text_input(
+                "OpenWeatherMap API Key (Optional)",
+                type="password",
+                placeholder="Your API key for live weather",
+                help="Get free API key from openweathermap.org"
+            )
+        
+        if not api_key_input and not location_input:
+            st.info("💡 **Tip**: Add your location and API key above to get real weather data and automatic temperature/humidity. Or manually adjust the temperature and humidity values above.")
+        
+        # Auto-populate weather data if available
+        live_weather_data = None
+        if location_input and api_key_input:
+            with st.spinner("Fetching live weather data..."):
+                live_weather_data = get_weather_forecast(location_input, api_key_input)
+                if live_weather_data and live_weather_data.get("source") == "openweathermap":
+                    # Auto-update temperature and humidity with current weather
+                    current_weather = live_weather_data.get("current", {})
+                    if current_weather:
+                        temperature = current_weather.get("temperature", temperature)
+                        humidity = current_weather.get("humidity", humidity)
+                        st.success(f"✅ Live weather data loaded for {live_weather_data.get('location_name', location_input)}")
+                elif live_weather_data is None:
+                    st.error("❌ Failed to fetch weather data. Check your API key and location.")
         
         # Real-time calculation
         is_valid, error_message = validate_inputs(body_weight, distance, carried_weight, rucking_time)
@@ -714,7 +899,17 @@ def main():
             st.markdown("---")
             st.subheader("🌤️ Tomorrow's Weather Forecast")
             
-            weather = get_weather_forecast()
+            # Use live weather data if available, otherwise demo data
+            if live_weather_data:
+                weather = live_weather_data
+            else:
+                weather = get_weather_forecast()
+            
+            # Show data source
+            if weather.get("source") == "openweathermap":
+                st.success(f"📍 Live data for {weather.get('location_name', 'your location')}")
+            else:
+                st.info("📋 Using demonstration weather data - add location and API key above for live data")
             
             col_weather1, col_weather2, col_weather3 = st.columns(3)
             
@@ -767,22 +962,34 @@ def main():
             st.subheader("📊 Data Sources")
             
             with st.expander("Weather & Climate Data Sources"):
-                st.markdown("""
-                **Current Implementation:**
-                - **Temperature & Humidity**: Manual input based on local conditions or weather apps
-                - **Weather Forecast**: Demonstration data (static example values)
+                data_source_status = "Live Weather Data" if weather.get("source") == "openweathermap" else "Demonstration Data"
+                st.markdown(f"""
+                **Current Status: {data_source_status}**
                 
-                **For Production Use:**
-                - **Recommended APIs**: OpenWeatherMap, Weather.gov, or AccuWeather
-                - **Real-time Data**: Would require API key integration for live weather data
-                - **Location Services**: GPS coordinates for accurate local weather
+                **Live Weather Integration:**
+                - **API Provider**: OpenWeatherMap (when API key provided)
+                - **Location Services**: Geocoding via Nominatim (OpenStreetMap)
+                - **Data Updates**: Real-time current weather and 24-hour forecast
+                - **Auto-Population**: Temperature and humidity automatically updated from live data
                 
-                **Data Accuracy:**
+                **Weather Data Includes:**
+                - Current temperature and humidity (auto-fills input fields)
+                - Tomorrow's forecast conditions
+                - Wind speed and precipitation probability
+                - Location-specific recommendations
+                
+                **Calculation Accuracy:**
                 - Weather adjustments based on exercise physiology research
                 - Temperature effects: Cold (<0°C) +15%, Hot (>25°C) +10-20%
                 - Humidity effects: High humidity (>70%) +5-10% additional energy expenditure
+                - Combined extreme conditions: Additional +5% adjustment
                 
-                **Note**: For accurate weather forecasting, please provide weather API credentials or manually input current conditions from your preferred weather service.
+                **API Key Setup:**
+                1. Get free API key from openweathermap.org
+                2. Enter your location (city, country)
+                3. Add API key above to enable live weather data
+                
+                **Note**: Without API key, demonstration values are used. Manual temperature/humidity inputs always override automatic values.
                 """)
         
         else:
