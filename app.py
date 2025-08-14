@@ -761,6 +761,29 @@ def main():
                         st.write(f"❄️ {((weather_factor-tomorrow_factor)*100):.0f}% fewer calories expected")
                 else:
                     st.write("📊 Similar calorie burn expected")
+            
+            # Data Source Information
+            st.markdown("---")
+            st.subheader("📊 Data Sources")
+            
+            with st.expander("Weather & Climate Data Sources"):
+                st.markdown("""
+                **Current Implementation:**
+                - **Temperature & Humidity**: Manual input based on local conditions or weather apps
+                - **Weather Forecast**: Demonstration data (static example values)
+                
+                **For Production Use:**
+                - **Recommended APIs**: OpenWeatherMap, Weather.gov, or AccuWeather
+                - **Real-time Data**: Would require API key integration for live weather data
+                - **Location Services**: GPS coordinates for accurate local weather
+                
+                **Data Accuracy:**
+                - Weather adjustments based on exercise physiology research
+                - Temperature effects: Cold (<0°C) +15%, Hot (>25°C) +10-20%
+                - Humidity effects: High humidity (>70%) +5-10% additional energy expenditure
+                
+                **Note**: For accurate weather forecasting, please provide weather API credentials or manually input current conditions from your preferred weather service.
+                """)
         
         else:
             st.error(f"❌ Input Error: {error_message}")
