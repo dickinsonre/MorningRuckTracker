@@ -153,9 +153,50 @@ def load_css():
     """
     st.markdown(css, unsafe_allow_html=True)
 
-def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, rucking_speed_kmh, time_hours):
+def calculate_bmr(body_weight, height, age, gender):
     """
-    Calculate calories burned during rucking using metabolic equations.
+    Calculate Basal Metabolic Rate using Mifflin-St Jeor Equation.
+    
+    Args:
+        body_weight (float): Weight in kg
+        height (float): Height in cm
+        age (int): Age in years
+        gender (str): 'male' or 'female'
+    
+    Returns:
+        float: BMR in calories per day
+    """
+    if gender.lower() == 'male':
+        bmr = (10 * body_weight) + (6.25 * height) - (5 * age) + 5
+    else:  # female
+        bmr = (10 * body_weight) + (6.25 * height) - (5 * age) - 161
+    
+    return bmr
+
+def get_fitness_multiplier(fitness_level):
+    """
+    Get fitness level multiplier for calorie calculations.
+    
+    Args:
+        fitness_level (str): Fitness level category
+    
+    Returns:
+        tuple: (multiplier, description)
+    """
+    fitness_multipliers = {
+        "beginner": (1.15, "Higher energy cost due to lower efficiency"),
+        "recreational": (1.10, "Slightly higher energy cost"),
+        "intermediate": (1.0, "Standard energy efficiency"),
+        "advanced": (0.95, "Improved efficiency reduces energy cost"),
+        "elite": (0.90, "Maximum efficiency, lowest energy cost")
+    }
+    
+    return fitness_multipliers.get(fitness_level, (1.0, "Standard energy efficiency"))
+
+def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, rucking_speed_kmh, time_hours,
+                            height=None, age=None, gender=None, fitness_level="intermediate"):
+    """
+    Calculate calories burned during rucking using advanced metabolic equations with BMR and fitness considerations.
     
     Args:
         body_weight_kg (float): Body weight in kilograms
@@ -163,9 +204,13 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ru
         carried_weight_kg (float): Additional weight carried in kilograms
         rucking_speed_kmh (float): Rucking speed in km/hr
         time_hours (float): Time spent rucking in hours
+        height (float, optional): Height in cm for BMR calculation
+        age (int, optional): Age in years for BMR calculation
+        gender (str, optional): 'male' or 'female' for BMR calculation
+        fitness_level (str): Fitness level for efficiency adjustment
     
     Returns:
-        float: Estimated calories burned
+        dict: Detailed calorie breakdown including BMR data
     """
     # Use the provided rucking speed to determine intensity
     pace_kmh = rucking_speed_kmh
@@ -192,13 +237,47 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ru
     # Add 10% for typical rucking conditions
     terrain_factor = 1.1
     
-    # Adjusted MET value accounting for additional weight and terrain
-    adjusted_met = base_met * weight_factor * terrain_factor
+    # Fitness level adjustment
+    fitness_multiplier, fitness_desc = get_fitness_multiplier(fitness_level)
     
-    # Calories = MET × weight in kg × time in hours
-    calories_burned = adjusted_met * body_weight_kg * time_hours
+    # Adjusted MET value accounting for weight, terrain, and fitness level
+    adjusted_met = base_met * weight_factor * terrain_factor * fitness_multiplier
     
-    return calories_burned
+    # Calculate base calories: MET × weight in kg × time in hours
+    total_calories = adjusted_met * body_weight_kg * time_hours
+    
+    # BMR-based breakdown if data available
+    if height and age and gender:
+        bmr_daily = calculate_bmr(body_weight_kg, height, age, gender)
+        bmr_hourly = bmr_daily / 24
+        resting_calories = bmr_hourly * time_hours
+        active_calories = total_calories - resting_calories
+        
+        return {
+            "total_calories": total_calories,
+            "active_calories": max(0, active_calories),  # Ensure non-negative
+            "resting_calories": resting_calories,
+            "bmr_daily": bmr_daily,
+            "bmr_hourly": bmr_hourly,
+            "fitness_multiplier": fitness_multiplier,
+            "fitness_description": fitness_desc,
+            "adjusted_met": adjusted_met,
+            "weight_factor": weight_factor,
+            "has_bmr": True
+        }
+    else:
+        return {
+            "total_calories": total_calories,
+            "active_calories": total_calories,
+            "resting_calories": 0,
+            "bmr_daily": None,
+            "bmr_hourly": None,
+            "fitness_multiplier": fitness_multiplier,
+            "fitness_description": fitness_desc,
+            "adjusted_met": adjusted_met,
+            "weight_factor": weight_factor,
+            "has_bmr": False
+        }
 
 def kg_to_lbs(kg):
     """Convert kilograms to pounds"""
@@ -388,27 +467,46 @@ def calculate_sleep_impact(rucking_time, intensity_level, time_of_day="morning")
 
 def get_location_from_ip():
     """
-    Get approximate location based on IP address using a free IP geolocation service.
+    Get approximate location using multiple IP geolocation services with fallback.
     
     Returns:
-        str: Location string (city, country) or None if failed
+        str: Location string (city, state/country) or None if failed
     """
-    try:
-        # Use a free IP geolocation service
-        response = requests.get("http://ip-api.com/json/", timeout=5)
-        if response.status_code == 200:
-            data = response.json()
-            if data.get("status") == "success":
-                city = data.get("city", "")
-                country = data.get("country", "")
-                if city and country:
-                    return f"{city}, {country}"
-                elif country:
-                    return country
-        return None
-    except Exception as e:
-        print(f"IP geolocation error: {e}")
-        return None
+    # List of free IP geolocation APIs to try
+    services = [
+        {
+            "url": "http://ip-api.com/json/",
+            "parser": lambda data: f"{data.get('city', '')}, {data.get('regionName', '')}, {data.get('country', '')}" 
+                     if data.get("status") == "success" and data.get('city') else None
+        },
+        {
+            "url": "https://ipapi.co/json/",
+            "parser": lambda data: f"{data.get('city', '')}, {data.get('region', '')}, {data.get('country_name', '')}" 
+                     if data.get('city') and 'error' not in data else None
+        },
+        {
+            "url": "https://ipinfo.io/json",
+            "parser": lambda data: f"{data.get('city', '')}, {data.get('region', '')}, {data.get('country', '')}" 
+                     if data.get('city') and 'error' not in data else None
+        }
+    ]
+    
+    for service in services:
+        try:
+            response = requests.get(service["url"], timeout=5)
+            if response.status_code == 200:
+                data = response.json()
+                location = service["parser"](data)
+                if location and location.count(',') >= 1:  # Ensure we have city and region/country
+                    # Clean up the location string
+                    parts = [part.strip() for part in location.split(',') if part.strip()]
+                    if len(parts) >= 2:
+                        return ', '.join(parts[:3])  # Take up to 3 parts (city, state, country)
+        except Exception as e:
+            print(f"Service {service['url']} error: {e}")
+            continue
+    
+    return None
 
 def get_coordinates_from_location(location_name):
     """
@@ -707,6 +805,40 @@ def main():
                 help="When you plan to ruck - affects sleep impact analysis"
             )
         
+        # BMR and Fitness Level Section
+        st.subheader("🏃 Personal Fitness Profile (Optional)")
+        
+        col_profile1, col_profile2 = st.columns(2)
+        
+        with col_profile1:
+            height = st.number_input(
+                "Height (cm)",
+                min_value=120,
+                max_value=220,
+                value=175,
+                step=1,
+                help="Used for BMR calculation and more accurate calorie estimates"
+            )
+            
+            gender = st.selectbox(
+                "Gender",
+                options=["male", "female"],
+                index=0,
+                help="Used for BMR calculation"
+            )
+        
+        with col_profile2:
+            fitness_level = st.selectbox(
+                "Fitness Level",
+                options=["beginner", "recreational", "intermediate", "advanced", "elite"],
+                index=2,
+                help="Your current fitness level affects exercise efficiency"
+            )
+            
+            # Show fitness level description
+            fitness_multiplier, fitness_desc = get_fitness_multiplier(fitness_level)
+            st.caption(f"**{fitness_level.title()}:** {fitness_desc} ({fitness_multiplier:.2f}x multiplier)")
+        
         # Weather Data Section
         st.subheader("🌍 Live Weather Data (Optional)")
         
@@ -732,20 +864,37 @@ def main():
                 location_input = st.text_input(
                     "Your Location",
                     value=st.session_state.user_location,
-                    placeholder="e.g., Sydney, Australia",
-                    help="Enter your city or location for real weather data"
+                    placeholder="e.g., Tampa, FL, USA",
+                    help="Enter your city, state/region, and country for accurate weather data"
                 )
             
             with col_loc2:
                 if st.button("📍 Auto-Detect", help="Try to detect your approximate location"):
                     with st.spinner("Detecting location..."):
-                        # Use IP-based geolocation as fallback
                         detected_location = get_location_from_ip()
                         if detected_location:
                             st.session_state.user_location = detected_location
+                            st.success(f"Detected: {detected_location}")
                             st.rerun()
                         else:
                             st.error("Could not detect location. Please enter manually.")
+                            # Suggest Tampa area as fallback since user mentioned they're there
+                            st.info("💡 **Tampa area?** Try: Tampa, FL, USA")
+        
+        # Quick location suggestions for Tampa area
+        col_quick1, col_quick2, col_quick3 = st.columns(3)
+        with col_quick1:
+            if st.button("🏖️ Tampa, FL", help="Set location to Tampa, Florida"):
+                st.session_state.user_location = "Tampa, FL, USA"
+                st.rerun()
+        with col_quick2:
+            if st.button("🌴 St. Petersburg, FL", help="Set location to St. Petersburg, Florida"):
+                st.session_state.user_location = "St. Petersburg, FL, USA"
+                st.rerun()
+        with col_quick3:
+            if st.button("⚡ Clearwater, FL", help="Set location to Clearwater, Florida"):
+                st.session_state.user_location = "Clearwater, FL, USA"
+                st.rerun()
         
         with col_weather_setup2:
             api_key_input = st.text_input(
@@ -782,7 +931,12 @@ def main():
         is_valid, error_message = validate_inputs(body_weight, distance, carried_weight, rucking_time)
         
         if is_valid:
-            base_calories = calculate_calories_burned(body_weight, distance, carried_weight, rucking_speed, rucking_time)
+            calorie_data = calculate_calories_burned(
+                body_weight, distance, carried_weight, rucking_speed, rucking_time,
+                height=height, age=age, gender=gender, fitness_level=fitness_level
+            )
+            
+            base_calories = calorie_data["total_calories"]
             
             # Apply weather adjustments
             adjusted_calories, weather_factor, weather_desc = apply_weather_adjustment(base_calories, temperature, humidity)
@@ -920,6 +1074,77 @@ def main():
                     st.write(f"⚡ {zone_data['intensity']}")
             
             st.info("🎯 **Zone 2 is ideal for rucking** - builds aerobic base and burns fat efficiently!")
+            
+            # BMR and Fitness Analysis
+            st.markdown("---")
+            st.subheader("⚡ Metabolic Analysis")
+            
+            if calorie_data["has_bmr"]:
+                col_bmr1, col_bmr2, col_bmr3 = st.columns(3)
+                
+                with col_bmr1:
+                    st.metric(
+                        label="Daily BMR",
+                        value=f"{calorie_data['bmr_daily']:.0f} cal",
+                        help="Your daily basal metabolic rate"
+                    )
+                    st.metric(
+                        label="BMR per Hour",
+                        value=f"{calorie_data['bmr_hourly']:.1f} cal/h",
+                        help="Calories burned at rest per hour"
+                    )
+                
+                with col_bmr2:
+                    st.metric(
+                        label="Active Calories",
+                        value=f"{calorie_data['active_calories']:.0f} cal",
+                        help="Calories from exercise above resting rate"
+                    )
+                    st.metric(
+                        label="Resting Calories",
+                        value=f"{calorie_data['resting_calories']:.0f} cal",
+                        help="BMR calories during exercise time"
+                    )
+                
+                with col_bmr3:
+                    st.write("**Fitness Level Impact:**")
+                    fitness_effect = (calorie_data['fitness_multiplier'] - 1.0) * 100
+                    if fitness_effect > 0:
+                        st.write(f"🔥 +{fitness_effect:.0f}% calories")
+                        st.write("(Lower efficiency)")
+                    elif fitness_effect < 0:
+                        st.write(f"⚡ {fitness_effect:.0f}% calories")
+                        st.write("(Higher efficiency)")
+                    else:
+                        st.write("📊 Standard efficiency")
+                    
+                    st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
+                
+                # BMR breakdown visualization
+                st.write("**Calorie Breakdown:**")
+                active_percentage = (calorie_data['active_calories'] / base_calories) * 100
+                resting_percentage = (calorie_data['resting_calories'] / base_calories) * 100
+                
+                st.write(f"🔥 Active Exercise: {active_percentage:.1f}% ({calorie_data['active_calories']:.0f} cal)")
+                st.write(f"😴 Resting Metabolism: {resting_percentage:.1f}% ({calorie_data['resting_calories']:.0f} cal)")
+                
+            else:
+                col_fitness1, col_fitness2 = st.columns(2)
+                
+                with col_fitness1:
+                    st.info("💡 **Add your height and age above** to see detailed BMR analysis and calorie breakdown.")
+                
+                with col_fitness2:
+                    st.write("**Current Fitness Impact:**")
+                    fitness_effect = (calorie_data['fitness_multiplier'] - 1.0) * 100
+                    if fitness_effect > 0:
+                        st.write(f"🔥 +{fitness_effect:.0f}% calories due to lower efficiency")
+                    elif fitness_effect < 0:
+                        st.write(f"⚡ {fitness_effect:.0f}% calories due to higher efficiency")
+                    else:
+                        st.write("📊 Standard calorie burn rate")
+                    
+                    st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
             
             # Sleep Impact Analysis
             st.markdown("---")
@@ -1139,6 +1364,8 @@ def main():
         - **Heart Rate Zones:** Age-based calculation (220-age formula)
         - **Sleep Impact Analysis:** Duration × Intensity × Timing factors
         - **Weather Adjustments:** Research-based calorie modifications
+        - **BMR Analysis:** Mifflin-St Jeor equation for metabolic rate
+        - **Fitness Level Adjustments:** Efficiency-based calorie modifications
         - **Load Classification:** Beginner to Extreme difficulty levels
         
         ### File Structure
@@ -1179,6 +1406,26 @@ def main():
         if humidity > 85%: +10%
         
         # Combined extreme conditions: +5% additional
+        ```
+        
+        #### BMR Calculation (Mifflin-St Jeor)
+        ```python
+        # For males
+        BMR = (10 × weight_kg) + (6.25 × height_cm) - (5 × age) + 5
+        
+        # For females  
+        BMR = (10 × weight_kg) + (6.25 × height_cm) - (5 × age) - 161
+        ```
+        
+        #### Fitness Level Adjustments
+        ```python
+        fitness_multipliers = {
+            "beginner": 1.15,    # +15% - lower efficiency
+            "recreational": 1.10, # +10% 
+            "intermediate": 1.0,  # Standard baseline
+            "advanced": 0.95,     # -5% - higher efficiency  
+            "elite": 0.90         # -10% - maximum efficiency
+        }
         ```
         
         #### Sleep Quality Score
@@ -1277,6 +1524,7 @@ def main():
         - **v4.0:** Advanced features - HR zones, sleep analysis, weather
         - **v5.0:** Live weather API integration with auto-population
         - **v5.1:** Automatic location detection using IP geolocation
+        - **v6.0:** BMR analysis and fitness level considerations
         
         ### Technology Credits
         - **Streamlit:** Web application framework
