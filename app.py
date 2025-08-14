@@ -398,7 +398,7 @@ def get_coordinates_from_location(location_name):
     """
     try:
         geolocator = Nominatim(user_agent="rucking_calorie_calculator")
-        location = geolocator.geocode(location_name, timeout=10)
+        location = geolocator.geocode(location_name)
         if location:
             return location.latitude, location.longitude
         else:
@@ -699,12 +699,15 @@ def main():
             api_key_input = st.text_input(
                 "OpenWeatherMap API Key (Optional)",
                 type="password",
+                value="5b32a1edd43907a6329b7e4da9794fb2",
                 placeholder="Your API key for live weather",
-                help="Get free API key from openweathermap.org"
+                help="API key provided - just enter your location to get live weather data"
             )
         
-        if not api_key_input and not location_input:
-            st.info("💡 **Tip**: Add your location and API key above to get real weather data and automatic temperature/humidity. Or manually adjust the temperature and humidity values above.")
+        if not location_input:
+            st.info("💡 **Tip**: Enter your location above to get live weather data and automatic temperature/humidity values for your area.")
+        elif api_key_input and location_input:
+            st.info("🌍 **Ready for live weather!** API key and location provided - weather data will load automatically.")
         
         # Auto-populate weather data if available
         live_weather_data = None
@@ -906,63 +909,69 @@ def main():
                 weather = get_weather_forecast()
             
             # Show data source
-            if weather.get("source") == "openweathermap":
+            if weather and weather.get("source") == "openweathermap":
                 st.success(f"📍 Live data for {weather.get('location_name', 'your location')}")
             else:
                 st.info("📋 Using demonstration weather data - add location and API key above for live data")
             
-            col_weather1, col_weather2, col_weather3 = st.columns(3)
-            
-            with col_weather1:
-                st.metric(
-                    label="Temperature",
-                    value=f"{weather['temperature']}°C",
-                    help="Expected temperature"
-                )
-                st.metric(
-                    label="Humidity",
-                    value=f"{weather['humidity']}%",
-                    help="Expected humidity"
-                )
-            
-            with col_weather2:
-                st.metric(
-                    label="Wind Speed",
-                    value=f"{weather['wind_speed']} km/h",
-                    help="Expected wind speed"
-                )
-                st.metric(
-                    label="Rain Chance",
-                    value=f"{weather['precipitation_chance']}%",
-                    help="Chance of precipitation"
-                )
-            
-            with col_weather3:
-                st.write("**Conditions:**")
-                st.write(f"🌤️ {weather['conditions']}")
-                st.write("**Recommendation:**")
-                st.write(f"✅ {weather['recommendation']}")
+            if weather:
+                col_weather1, col_weather2, col_weather3 = st.columns(3)
                 
-                # Calculate tomorrow's calorie adjustment
-                tomorrow_calories, tomorrow_factor, tomorrow_desc = apply_weather_adjustment(
-                    base_calories, weather['temperature'], weather['humidity']
-                )
+                with col_weather1:
+                    st.metric(
+                        label="Temperature",
+                        value=f"{weather.get('temperature', 'N/A')}°C",
+                        help="Expected temperature"
+                    )
+                    st.metric(
+                        label="Humidity",
+                        value=f"{weather.get('humidity', 'N/A')}%",
+                        help="Expected humidity"
+                    )
                 
-                if tomorrow_factor != weather_factor:
-                    st.write("**Tomorrow's Adjustment:**")
-                    if tomorrow_factor > weather_factor:
-                        st.write(f"🔥 +{((tomorrow_factor-weather_factor)*100):.0f}% more calories expected")
-                    elif tomorrow_factor < weather_factor:
-                        st.write(f"❄️ {((weather_factor-tomorrow_factor)*100):.0f}% fewer calories expected")
-                else:
-                    st.write("📊 Similar calorie burn expected")
+                with col_weather2:
+                    st.metric(
+                        label="Wind Speed",
+                        value=f"{weather.get('wind_speed', 'N/A')} km/h",
+                        help="Expected wind speed"
+                    )
+                    st.metric(
+                        label="Rain Chance",
+                        value=f"{weather.get('precipitation_chance', 'N/A')}%",
+                        help="Chance of precipitation"
+                    )
+                
+                with col_weather3:
+                    st.write("**Conditions:**")
+                    st.write(f"🌤️ {weather.get('conditions', 'Unknown')}")
+                    st.write("**Recommendation:**")
+                    st.write(f"✅ {weather.get('recommendation', 'No recommendation available')}")
+                    
+                    # Calculate tomorrow's calorie adjustment
+                    weather_temp = weather.get('temperature')
+                    weather_humidity = weather.get('humidity')
+                    if weather_temp is not None and weather_humidity is not None:
+                        tomorrow_calories, tomorrow_factor, tomorrow_desc = apply_weather_adjustment(
+                            base_calories, weather_temp, weather_humidity
+                        )
+                        
+                        if tomorrow_factor != weather_factor:
+                            st.write("**Tomorrow's Adjustment:**")
+                            if tomorrow_factor > weather_factor:
+                                st.write(f"🔥 +{((tomorrow_factor-weather_factor)*100):.0f}% more calories expected")
+                            elif tomorrow_factor < weather_factor:
+                                st.write(f"❄️ {((weather_factor-tomorrow_factor)*100):.0f}% fewer calories expected")
+                        else:
+                            st.write("📊 Similar calorie burn expected")
+            else:
+                st.error("Unable to load weather data")
             
             # Data Source Information
             st.markdown("---")
             st.subheader("📊 Data Sources")
             
             with st.expander("Weather & Climate Data Sources"):
-                data_source_status = "Live Weather Data" if weather.get("source") == "openweathermap" else "Demonstration Data"
+                data_source_status = "Live Weather Data" if weather and weather.get("source") == "openweathermap" else "Demonstration Data"
                 st.markdown(f"""
                 **Current Status: {data_source_status}**
                 
