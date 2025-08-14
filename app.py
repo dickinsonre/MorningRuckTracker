@@ -386,6 +386,30 @@ def calculate_sleep_impact(rucking_time, intensity_level, time_of_day="morning")
         }
     }
 
+def get_location_from_ip():
+    """
+    Get approximate location based on IP address using a free IP geolocation service.
+    
+    Returns:
+        str: Location string (city, country) or None if failed
+    """
+    try:
+        # Use a free IP geolocation service
+        response = requests.get("http://ip-api.com/json/", timeout=5)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get("status") == "success":
+                city = data.get("city", "")
+                country = data.get("country", "")
+                if city and country:
+                    return f"{city}, {country}"
+                elif country:
+                    return country
+        return None
+    except Exception as e:
+        print(f"IP geolocation error: {e}")
+        return None
+
 def get_coordinates_from_location(location_name):
     """
     Get latitude and longitude from location name using geocoding.
@@ -689,11 +713,39 @@ def main():
         col_weather_setup1, col_weather_setup2 = st.columns(2)
         
         with col_weather_setup1:
-            location_input = st.text_input(
-                "Your Location",
-                placeholder="e.g., Sydney, Australia",
-                help="Enter your city or location for real weather data"
-            )
+            col_loc1, col_loc2 = st.columns([3, 1])
+            
+            with col_loc1:
+                # Initialize session state for location
+                if 'user_location' not in st.session_state:
+                    st.session_state.user_location = ""
+                
+                # Auto-detect location on first load if not already set
+                if 'location_detected' not in st.session_state:
+                    st.session_state.location_detected = False
+                    with st.spinner("Auto-detecting your location..."):
+                        detected_location = get_location_from_ip()
+                        if detected_location:
+                            st.session_state.user_location = detected_location
+                            st.session_state.location_detected = True
+                
+                location_input = st.text_input(
+                    "Your Location",
+                    value=st.session_state.user_location,
+                    placeholder="e.g., Sydney, Australia",
+                    help="Enter your city or location for real weather data"
+                )
+            
+            with col_loc2:
+                if st.button("📍 Auto-Detect", help="Try to detect your approximate location"):
+                    with st.spinner("Detecting location..."):
+                        # Use IP-based geolocation as fallback
+                        detected_location = get_location_from_ip()
+                        if detected_location:
+                            st.session_state.user_location = detected_location
+                            st.rerun()
+                        else:
+                            st.error("Could not detect location. Please enter manually.")
         
         with col_weather_setup2:
             api_key_input = st.text_input(
@@ -704,10 +756,12 @@ def main():
                 help="API key provided - just enter your location to get live weather data"
             )
         
-        if not location_input:
-            st.info("💡 **Tip**: Enter your location above to get live weather data and automatic temperature/humidity values for your area.")
-        elif api_key_input and location_input:
-            st.info("🌍 **Ready for live weather!** API key and location provided - weather data will load automatically.")
+        if st.session_state.location_detected and location_input:
+            st.success(f"📍 **Location auto-detected:** {location_input} - Live weather data will be loaded automatically.")
+        elif location_input and api_key_input:
+            st.info("🌍 **Ready for live weather!** Location and API key provided - weather data will load automatically.")
+        elif not location_input:
+            st.info("💡 **Tip**: Your location should auto-detect on page load. If not, click 'Auto-Detect' or enter manually.")
         
         # Auto-populate weather data if available
         live_weather_data = None
@@ -1222,6 +1276,7 @@ def main():
         - **v3.0:** Integrated pace/speed input controls
         - **v4.0:** Advanced features - HR zones, sleep analysis, weather
         - **v5.0:** Live weather API integration with auto-population
+        - **v5.1:** Automatic location detection using IP geolocation
         
         ### Technology Credits
         - **Streamlit:** Web application framework
