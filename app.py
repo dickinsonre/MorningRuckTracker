@@ -1051,8 +1051,198 @@ def main():
         - Listen to your body and adjust accordingly
         """)
     
+    # Source Code and Documentation Section
+    st.markdown("---")
+    st.subheader("💻 Source Code & Documentation")
+    
+    with st.expander("View Application Architecture"):
+        st.markdown("""
+        ## NS Morning Ruck Calorie Counter Architecture
+        
+        **Application Type:** Streamlit Web Application  
+        **Language:** Python 3.11  
+        **Framework:** Streamlit with custom CSS styling
+        
+        ### Core Components
+        
+        #### 1. Calorie Calculation Engine
+        ```python
+        def calculate_calories_burned(body_weight, distance, carried_weight, speed, time):
+            # MET-based calculation with weight adjustment
+            base_met = 4.0  # Walking ~5km/h
+            weight_factor = 1.0 + (carried_weight / body_weight) * 0.12
+            adjusted_met = base_met * weight_factor
+            return adjusted_met * body_weight * time
+        ```
+        
+        #### 2. Weather Integration System  
+        - **API Provider:** OpenWeatherMap  
+        - **Geocoding:** Nominatim (OpenStreetMap)  
+        - **Real-time Data:** Current conditions + 24h forecast  
+        - **Auto-population:** Temperature/humidity from live data
+        
+        #### 3. Advanced Features
+        - **Heart Rate Zones:** Age-based calculation (220-age formula)
+        - **Sleep Impact Analysis:** Duration × Intensity × Timing factors
+        - **Weather Adjustments:** Research-based calorie modifications
+        - **Load Classification:** Beginner to Extreme difficulty levels
+        
+        ### File Structure
+        ```
+        project/
+        ├── app.py              # Main application
+        ├── style.css           # Custom styling  
+        ├── .streamlit/
+        │   └── config.toml     # Server configuration
+        └── replit.md           # Project documentation
+        ```
+        """)
+    
+    with st.expander("Technical Implementation Details"):
+        st.markdown("""
+        ### Dependencies
+        ```python
+        import streamlit as st
+        import numpy as np
+        import requests
+        import json
+        from datetime import datetime, timedelta
+        from geopy.geocoders import Nominatim
+        ```
+        
+        ### Key Algorithms
+        
+        #### Weather Adjustment Formula
+        ```python
+        adjustment_factor = 1.0
+        # Temperature effects
+        if temp < 0°C: +15%
+        elif temp > 25°C: +10%  
+        elif temp > 30°C: +20%
+        
+        # Humidity effects  
+        if humidity > 70%: +5%
+        if humidity > 85%: +10%
+        
+        # Combined extreme conditions: +5% additional
+        ```
+        
+        #### Sleep Quality Score
+        ```python
+        sleep_score = 7.0  # Base score
+        duration_impact = f(rucking_time)  # 0.5x to 1.2x
+        intensity_multiplier = f(pace_level)  # 0.8x to 1.4x  
+        time_multiplier = f(time_of_day)  # 0.7x to 1.2x
+        
+        final_score = base + (duration × intensity × timing - 1.0)
+        ```
+        
+        ### API Integration
+        ```python
+        # OpenWeatherMap Current Weather
+        current_url = f"http://api.openweathermap.org/data/2.5/weather?lat={lat}&lon={lon}&appid={api_key}&units=metric"
+        
+        # 5-Day Forecast
+        forecast_url = f"http://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={api_key}&units=metric"
+        ```
+        """)
+    
+    with st.expander("Deployment & Configuration"):
+        st.markdown("""
+        ### Streamlit Configuration
+        ```toml
+        # .streamlit/config.toml
+        [server]
+        headless = true
+        address = "0.0.0.0"
+        port = 5000
+        ```
+        
+        ### Environment Setup
+        ```bash
+        # Install dependencies
+        pip install streamlit numpy requests geopy
+        
+        # Run application
+        streamlit run app.py --server.port 5000
+        ```
+        
+        ### CSS Customization
+        - **Theme:** Black background with yellow text
+        - **Mobile Responsive:** Optimized for iPhone viewing
+        - **Full-width Layout:** Maximum screen utilization
+        - **Color-coded Indicators:** Load levels and sleep scores
+        
+        ### Data Sources
+        - **Weather API:** OpenWeatherMap (Real-time data)
+        - **Geocoding:** Nominatim/OpenStreetMap (Location lookup)  
+        - **Calculations:** Exercise physiology research
+        - **MET Values:** American College of Sports Medicine standards
+        """)
+    
+    with st.expander("Research & Methodology"):
+        st.markdown("""
+        ### Scientific Basis
+        
+        #### Calorie Calculation Research
+        - **Base MET Value:** 4.0 for moderate walking (~5 km/h)
+        - **Load Adjustment:** 12% increase per 10% body weight carried
+        - **Formula:** Calories = MET × Body Weight (kg) × Time (hours)
+        
+        #### Weather Impact Studies
+        - **Cold Weather (+15%):** Increased thermogenesis and energy cost
+        - **Hot Weather (+10-20%):** Elevated heart rate and cooling mechanisms  
+        - **High Humidity (+5-10%):** Reduced evaporative cooling efficiency
+        
+        #### Sleep Impact Factors
+        - **Morning Exercise:** 1.2x multiplier (improves sleep onset)
+        - **Evening Exercise:** 0.7x multiplier (can disrupt sleep)
+        - **Duration Sweet Spot:** 1-1.5 hours for optimal sleep benefits
+        - **Intensity Balance:** Moderate activity best for sleep quality
+        
+        ### Accuracy Limitations
+        - Individual metabolic variations not accounted for
+        - Terrain effects not included (assumes flat ground)
+        - Pack fit and distribution not considered
+        - Weather effects are population averages
+        
+        ### Future Enhancements
+        - GPS integration for terrain analysis
+        - Heart rate monitor connectivity  
+        - Personal metabolic rate calibration
+        - Historical workout tracking
+        - Advanced weather radar integration
+        """)
+    
+    with st.expander("Version History & Credits"):
+        st.markdown("""
+        ### Development Timeline
+        - **v1.0:** Basic calorie calculator with MET calculations
+        - **v2.0:** Added load percentage and difficulty indicators  
+        - **v3.0:** Integrated pace/speed input controls
+        - **v4.0:** Advanced features - HR zones, sleep analysis, weather
+        - **v5.0:** Live weather API integration with auto-population
+        
+        ### Technology Credits
+        - **Streamlit:** Web application framework
+        - **OpenWeatherMap:** Weather data API provider
+        - **Nominatim/OpenStreetMap:** Geocoding services
+        - **NumPy:** Mathematical operations
+        - **Requests:** HTTP API communications
+        - **GeoPy:** Geographic calculations
+        
+        ### Research Sources
+        - American College of Sports Medicine (ACSM)
+        - Exercise physiology research on load carriage
+        - Environmental exercise studies
+        - Sleep science and exercise timing research
+        
+        **Application developed for military-style fitness training and rucking optimization.**
+        """)
+    
     # Footer
     st.markdown("---")
+    st.markdown("**NS Morning Ruck Calorie Counter** - Advanced fitness analysis for weighted walking and rucking training")
     st.markdown("*Note: This calculator provides estimates based on general metabolic equations. Individual results may vary based on fitness level, terrain, pace, and other factors.*")
 
 if __name__ == "__main__":
