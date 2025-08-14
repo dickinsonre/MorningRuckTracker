@@ -897,18 +897,15 @@ def main():
                 st.rerun()
         
         with col_weather_setup2:
-            api_key_input = st.text_input(
-                "OpenWeatherMap API Key (Optional)",
-                type="password",
-                value="5b32a1edd43907a6329b7e4da9794fb2",
-                placeholder="Your API key for live weather",
-                help="API key provided - just enter your location to get live weather data"
-            )
+            # Use the API key directly without showing it in the UI
+            api_key_input = "5b32a1edd43907a6329b7e4da9794fb2"  # Hidden from display
+            st.info("🔑 **API Key:** Already configured for live weather data")
+            st.caption("Just set your location above to get real-time weather information")
         
         if st.session_state.location_detected and location_input:
             st.success(f"📍 **Location auto-detected:** {location_input} - Live weather data will be loaded automatically.")
-        elif location_input and api_key_input:
-            st.info("🌍 **Ready for live weather!** Location and API key provided - weather data will load automatically.")
+        elif location_input:
+            st.success("🌍 **Ready for live weather!** Location set - fetching real-time weather data now...")
         elif not location_input:
             st.info("💡 **Tip**: Your location should auto-detect on page load. If not, click 'Auto-Detect' or enter manually.")
         
