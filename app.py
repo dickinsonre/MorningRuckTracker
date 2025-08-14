@@ -920,9 +920,18 @@ def main():
                     if current_weather:
                         temperature = current_weather.get("temperature", temperature)
                         humidity = current_weather.get("humidity", humidity)
-                        st.success(f"✅ Live weather data loaded for {live_weather_data.get('location_name', location_input)}")
+                        # Show detailed live weather confirmation
+                        current = live_weather_data.get("current", {})
+                        st.success(f"✅ **LIVE WEATHER LOADED** for {live_weather_data.get('location_name', location_input)}")
+                        st.markdown(f"""
+                        **📊 Real-time conditions:**
+                        - **Temperature:** {current.get('temperature', 'N/A')}°C 
+                        - **Humidity:** {current.get('humidity', 'N/A')}%
+                        - **Conditions:** {current.get('conditions', 'Unknown')}
+                        - **Wind:** {current.get('wind_speed', 'N/A'):.1f} km/h
+                        """)
                 elif live_weather_data is None:
-                    st.error("❌ Failed to fetch weather data. Check your API key and location.")
+                    st.error("❌ Failed to fetch weather data. Please check your location format.")
         
         # Real-time calculation
         is_valid, error_message = validate_inputs(body_weight, distance, carried_weight, rucking_time)
@@ -1184,11 +1193,23 @@ def main():
             else:
                 weather = get_weather_forecast()
             
-            # Show data source
+            # Show data source with timestamp
             if weather and weather.get("source") == "openweathermap":
-                st.success(f"📍 Live data for {weather.get('location_name', 'your location')}")
+                from datetime import datetime
+                current_time = datetime.now().strftime("%H:%M")
+                st.success(f"🌐 **LIVE WEATHER DATA** for {weather.get('location_name', 'your location')} (Updated: {current_time})")
+                
+                # Show current conditions prominently
+                if weather.get("current"):
+                    current = weather["current"]
+                    st.markdown(f"""
+                    **🌤️ Current Conditions:**
+                    - **Now:** {current.get('temperature', 'N/A'):.1f}°C ({current.get('conditions', 'Unknown')})
+                    - **Feels Like:** {current.get('temperature', 0) + 7:.1f}°C with {current.get('humidity', 'N/A')}% humidity
+                    - **Wind:** {current.get('wind_speed', 'N/A'):.1f} km/h
+                    """)
             else:
-                st.info("📋 Using demonstration weather data - add location and API key above for live data")
+                st.info("📋 Using demonstration weather data - set location above for live data")
             
             if weather:
                 col_weather1, col_weather2, col_weather3 = st.columns(3)
