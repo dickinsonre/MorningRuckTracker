@@ -1173,25 +1173,7 @@ def main():
                             st.error("Could not detect location. Please enter manually.")
                             st.info("💡 **Tampa area?** Try: Tampa, FL, USA")
         
-        # Quick location suggestions for Tampa area
-        st.caption("**Quick Tampa Area Locations:**")
-        col_quick1, col_quick2, col_quick3 = st.columns(3)
-        with col_quick1:
-            if st.button("🏖️ Tampa, FL", help="Set location to Tampa, Florida"):
-                st.session_state.user_location = "Tampa, FL, USA"
-                st.success("Location set to Tampa, FL, USA - Weather loading...")
-                st.rerun()
-        with col_quick2:
-            if st.button("🌴 St. Petersburg, FL", help="Set location to St. Petersburg, Florida"):
-                st.session_state.user_location = "St. Petersburg, FL, USA"
-                st.success("Location set to St. Petersburg, FL, USA")
-                st.rerun()
-        with col_quick3:
-            if st.button("⚡ Clearwater, FL", help="Set location to Clearwater, Florida"):
-                st.session_state.user_location = "Clearwater, FL, USA"
-                st.success("Location set to Clearwater, FL, USA")
-                st.rerun()
-        
+
         # Show current location status with correction option
         if st.session_state.user_location:
             col_status1, col_status2 = st.columns([3, 1])
