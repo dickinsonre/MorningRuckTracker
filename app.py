@@ -865,8 +865,13 @@ def main():
                     "Your Location",
                     value=st.session_state.user_location,
                     placeholder="e.g., Tampa, FL, USA",
-                    help="Enter your city, state/region, and country for accurate weather data"
+                    help="Enter your city, state/region, and country for accurate weather data",
+                    key="location_text_input"
                 )
+                
+                # Update location_input from session state (in case buttons were clicked)
+                if st.session_state.user_location:
+                    location_input = st.session_state.user_location
             
             with col_loc2:
                 if st.button("📍 Auto-Detect", help="Try to detect your approximate location"):
@@ -882,19 +887,27 @@ def main():
                             st.info("💡 **Tampa area?** Try: Tampa, FL, USA")
         
         # Quick location suggestions for Tampa area
+        st.caption("**Quick Tampa Area Locations:**")
         col_quick1, col_quick2, col_quick3 = st.columns(3)
         with col_quick1:
             if st.button("🏖️ Tampa, FL", help="Set location to Tampa, Florida"):
                 st.session_state.user_location = "Tampa, FL, USA"
+                st.success("Location set to Tampa, FL, USA - Weather loading...")
                 st.rerun()
         with col_quick2:
             if st.button("🌴 St. Petersburg, FL", help="Set location to St. Petersburg, Florida"):
                 st.session_state.user_location = "St. Petersburg, FL, USA"
+                st.success("Location set to St. Petersburg, FL, USA")
                 st.rerun()
         with col_quick3:
             if st.button("⚡ Clearwater, FL", help="Set location to Clearwater, Florida"):
                 st.session_state.user_location = "Clearwater, FL, USA"
+                st.success("Location set to Clearwater, FL, USA")
                 st.rerun()
+        
+        # Show current location status
+        if st.session_state.user_location:
+            st.info(f"📍 **Current Location:** {st.session_state.user_location}")
         
         with col_weather_setup2:
             # Use the API key directly without showing it in the UI
@@ -912,26 +925,39 @@ def main():
         # Auto-populate weather data if available
         live_weather_data = None
         if location_input and api_key_input:
-            with st.spinner("Fetching live weather data..."):
-                live_weather_data = get_weather_forecast(location_input, api_key_input)
+            st.info(f"🌐 Fetching live weather for: {location_input}")
+            try:
+                with st.spinner("Fetching live weather data..."):
+                    live_weather_data = get_weather_forecast(location_input, api_key_input)
+                    
                 if live_weather_data and live_weather_data.get("source") == "openweathermap":
                     # Auto-update temperature and humidity with current weather
                     current_weather = live_weather_data.get("current", {})
                     if current_weather:
                         temperature = current_weather.get("temperature", temperature)
                         humidity = current_weather.get("humidity", humidity)
-                        # Show detailed live weather confirmation
+                        
+                        # Show detailed live weather confirmation - PROMINENT DISPLAY
+                        st.success("🌟 **LIVE WEATHER DATA LOADED SUCCESSFULLY!** 🌟")
                         current = live_weather_data.get("current", {})
-                        st.success(f"✅ **LIVE WEATHER LOADED** for {live_weather_data.get('location_name', location_input)}")
-                        st.markdown(f"""
-                        **📊 Real-time conditions:**
-                        - **Temperature:** {current.get('temperature', 'N/A')}°C 
-                        - **Humidity:** {current.get('humidity', 'N/A')}%
-                        - **Conditions:** {current.get('conditions', 'Unknown')}
-                        - **Wind:** {current.get('wind_speed', 'N/A'):.1f} km/h
-                        """)
-                elif live_weather_data is None:
-                    st.error("❌ Failed to fetch weather data. Please check your location format.")
+                        
+                        col_weather_live1, col_weather_live2 = st.columns(2)
+                        with col_weather_live1:
+                            st.metric("🌡️ Current Temperature", f"{current.get('temperature', 'N/A')}°C")
+                            st.metric("💧 Humidity", f"{current.get('humidity', 'N/A')}%")
+                        with col_weather_live2:
+                            st.metric("🌤️ Conditions", current.get('conditions', 'Unknown'))
+                            st.metric("💨 Wind Speed", f"{current.get('wind_speed', 'N/A'):.1f} km/h")
+                        
+                        st.info(f"📍 Location: {live_weather_data.get('location_name', location_input)} | Data auto-applied to calculations")
+                        
+                else:
+                    st.warning(f"⚠️ Could not fetch live weather for '{location_input}'. Using manual values.")
+                    
+            except Exception as e:
+                st.error(f"❌ Weather API error: {str(e)}")
+        elif location_input:
+            st.info("💡 Location set but weather API not configured. Using manual temperature/humidity values.")
         
         # Real-time calculation
         is_valid, error_message = validate_inputs(body_weight, distance, carried_weight, rucking_time)
