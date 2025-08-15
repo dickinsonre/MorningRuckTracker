@@ -1185,17 +1185,18 @@ def main():
                             st.session_state.user_location = ""
                         st.session_state.location_detected = True
                 
+                # Ensure text input updates when session state changes
                 location_input = st.text_input(
                     "Your Location",
-                    value=st.session_state.user_location,
+                    value=st.session_state.user_location if st.session_state.user_location else "",
                     placeholder="e.g., New York, NY, USA",
                     help="Enter your city, state/region, and country for accurate weather data",
                     key="location_text_input"
                 )
                 
-                # Update location_input from session state (in case buttons were clicked)
-                if st.session_state.user_location:
-                    location_input = st.session_state.user_location
+                # Update session state if user types in the field
+                if location_input != st.session_state.user_location:
+                    st.session_state.user_location = location_input
             
             with col_loc2:
                 if st.button("📍 Auto-Detect", help="Try to detect your approximate location"):
@@ -1204,6 +1205,9 @@ def main():
                         if detected_location:
                             # Use detected location regardless of accuracy - let user decide if it's correct
                             st.session_state.user_location = detected_location
+                            # Clear the text input key to force refresh
+                            if "location_text_input" in st.session_state:
+                                del st.session_state["location_text_input"]
                             st.success(f"Detected: {detected_location}")
                             st.info("Note: IP geolocation shows approximate location and may not be accurate")
                             st.rerun()
