@@ -27,7 +27,7 @@ def load_css():
     }
     
     h1, h2, h3, p, div, span, .stMarkdown {
-        color: yellow !important;
+        color: white !important;
     }
     
     h1 {
@@ -47,8 +47,8 @@ def load_css():
     
     .stNumberInput > div > div > input {
         background-color: #333 !important;
-        color: yellow !important;
-        border: 1px solid yellow !important;
+        color: white !important;
+        border: 1px solid white !important;
         font-size: 16px !important;
         padding: 0.5rem !important;
     }
@@ -56,12 +56,12 @@ def load_css():
     .stMetric {
         background-color: #111 !important;
         border: 1px solid #333 !important;
-        color: yellow !important;
+        color: white !important;
         margin-bottom: 0.5rem !important;
     }
     
     .stMetric > div > div {
-        color: yellow !important;
+        color: white !important;
     }
     
     .stMetric [data-testid="metric-container"] > div {
