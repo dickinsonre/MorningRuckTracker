@@ -848,16 +848,21 @@ def main():
             col_loc1, col_loc2 = st.columns([3, 1])
             
             with col_loc1:
-                # Initialize session state for location
+                # Initialize session state for location - Default to Tampa area
                 if 'user_location' not in st.session_state:
-                    st.session_state.user_location = ""
+                    st.session_state.user_location = "Tampa, FL, USA"  # Default to Tampa since user is in Tampa area
                 
-                # Auto-detect location on first load if not already set
+                # Auto-detect location on first load if not already set, but override incorrect detection
                 if 'location_detected' not in st.session_state:
                     st.session_state.location_detected = False
                     with st.spinner("Auto-detecting your location..."):
                         detected_location = get_location_from_ip()
-                        if detected_location:
+                        if detected_location and "Tampa" not in detected_location:
+                            # Override incorrect auto-detection with Tampa default
+                            st.session_state.user_location = "Tampa, FL, USA"
+                            st.session_state.location_detected = True
+                            st.info(f"Auto-detected: {detected_location}, but defaulting to Tampa area as requested")
+                        elif detected_location:
                             st.session_state.user_location = detected_location
                             st.session_state.location_detected = True
                 
@@ -905,9 +910,17 @@ def main():
                 st.success("Location set to Clearwater, FL, USA")
                 st.rerun()
         
-        # Show current location status
+        # Show current location status with correction option
         if st.session_state.user_location:
-            st.info(f"📍 **Current Location:** {st.session_state.user_location}")
+            col_status1, col_status2 = st.columns([3, 1])
+            with col_status1:
+                st.info(f"📍 **Current Location:** {st.session_state.user_location}")
+            with col_status2:
+                if "Tampa" not in st.session_state.user_location:
+                    if st.button("🔧 Fix to Tampa", help="Reset location to Tampa area", key="fix_location"):
+                        st.session_state.user_location = "Tampa, FL, USA"
+                        st.success("Location corrected to Tampa!")
+                        st.rerun()
         
         with col_weather_setup2:
             # Use the API key directly without showing it in the UI
