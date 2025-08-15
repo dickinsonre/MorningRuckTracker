@@ -989,30 +989,47 @@ def main():
                 help="Used to calculate heart rate zones"
             )
             
+            # Use weather data if available, otherwise default values
+            temp_default = 22
+            if 'weather_temperature' in st.session_state:
+                temp_default = st.session_state.weather_temperature
+                
             temperature = st.number_input(
                 "Temperature (°C)",
                 min_value=-20,
                 max_value=50,
-                value=22,
+                value=temp_default,
                 step=1,
-                help="Current or expected temperature"
+                help="Auto-populated from weather data when available"
             )
         
         with col_adv2:
+            # Use weather data if available, otherwise default values
+            humidity_default = 65
+            if 'weather_humidity' in st.session_state:
+                humidity_default = st.session_state.weather_humidity
+                
             humidity = st.number_input(
                 "Humidity (%)",
                 min_value=0,
                 max_value=100,
-                value=65,
+                value=humidity_default,
                 step=5,
-                help="Current or expected humidity percentage"
+                help="Auto-populated from weather data when available"
             )
+            
+            # Auto-detect time of day based on current time
+            time_default_index = 0  # morning
+            if 'weather_time_of_day' in st.session_state:
+                time_options = ["morning", "afternoon", "evening"]
+                if st.session_state.weather_time_of_day in time_options:
+                    time_default_index = time_options.index(st.session_state.weather_time_of_day)
             
             time_of_day = st.selectbox(
                 "Time of Day",
                 options=["morning", "afternoon", "evening"],
-                index=0,
-                help="When you plan to ruck - affects sleep impact analysis"
+                index=time_default_index,
+                help="Auto-detected based on current time when possible"
             )
         
         # Terrain Selection Section
@@ -1177,7 +1194,19 @@ def main():
             # Use the API key directly without showing it in the UI
             api_key_input = "5b32a1edd43907a6329b7e4da9794fb2"  # Hidden from display
             st.info("🔑 **API Key:** Already configured for live weather data")
-            st.caption("Just set your location above to get real-time weather information")
+            st.caption("Weather data automatically fills Temperature, Humidity, and Time of Day fields")
+            
+            # Manual refresh button for weather data
+            if st.button("🔄 Refresh Weather", help="Refresh weather data and auto-populate fields"):
+                if location_input:
+                    # Clear existing weather session state to force refresh
+                    for key in ['weather_temperature', 'weather_humidity', 'weather_time_of_day']:
+                        if key in st.session_state:
+                            del st.session_state[key]
+                    st.success("Weather data refreshed!")
+                    st.rerun()
+                else:
+                    st.warning("Please set a location first")
         
         if st.session_state.location_detected and location_input:
             st.success(f"📍 **Location auto-detected:** {location_input} - Live weather data will be loaded automatically.")
@@ -1198,8 +1227,19 @@ def main():
                     # Auto-update temperature and humidity with current weather
                     current_weather = live_weather_data.get("current", {})
                     if current_weather:
-                        temperature = current_weather.get("temperature", temperature)
-                        humidity = current_weather.get("humidity", humidity)
+                        # Store weather data in session state for auto-population
+                        st.session_state.weather_temperature = int(current_weather.get("temperature", 22))
+                        st.session_state.weather_humidity = int(current_weather.get("humidity", 65))
+                        
+                        # Auto-detect time of day based on current time
+                        import datetime
+                        current_hour = datetime.datetime.now().hour
+                        if 6 <= current_hour < 12:
+                            st.session_state.weather_time_of_day = "morning"
+                        elif 12 <= current_hour < 18:
+                            st.session_state.weather_time_of_day = "afternoon"
+                        else:
+                            st.session_state.weather_time_of_day = "evening"
                         
                         # Show detailed live weather confirmation - PROMINENT DISPLAY
                         st.success("🌟 **LIVE WEATHER DATA LOADED SUCCESSFULLY!** 🌟")
@@ -1214,6 +1254,9 @@ def main():
                             st.metric("💨 Wind Speed", f"{current.get('wind_speed', 'N/A'):.1f} km/h")
                         
                         st.info(f"📍 Location: {live_weather_data.get('location_name', location_input)} | Data auto-applied to calculations")
+                        
+                        # Show auto-population notification
+                        st.success("✅ **Weather data auto-populated**: Temperature, Humidity, and Time of Day have been automatically updated from live weather data!")
                         
                 else:
                     st.warning(f"⚠️ Could not fetch live weather for '{location_input}'. Using manual values.")
