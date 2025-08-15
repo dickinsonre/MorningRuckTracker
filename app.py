@@ -1203,16 +1203,21 @@ def main():
                     with st.spinner("Detecting location..."):
                         detected_location = get_location_from_ip()
                         if detected_location:
-                            # Use detected location regardless of accuracy - let user decide if it's correct
+                            # Show detected location but warn if it seems incorrect
                             st.session_state.user_location = detected_location
                             # Clear the text input key to force refresh
                             if "location_text_input" in st.session_state:
                                 del st.session_state["location_text_input"]
+                            
                             st.success(f"Detected: {detected_location}")
-                            st.info("Note: IP geolocation shows approximate location and may not be accurate")
+                            st.warning("⚠️ IP geolocation often shows your internet provider's server location, not your actual location.")
+                            st.info("Please verify this location is correct. If not, manually enter your actual city and state.")
+                            
+                            # Suggest manual entry
+                            st.caption("💡 **Common issue**: If you're seeing an unexpected location (like Iowa when you're in Florida), please type your actual location in the field above.")
                             st.rerun()
                         else:
-                            st.error("Could not detect location. Please enter manually.")
+                            st.error("Could not detect location. Please enter your location manually.")
         
 
         # Show current location status
@@ -1238,11 +1243,12 @@ def main():
                     st.warning("Please set a location first")
         
         if st.session_state.location_detected and location_input:
-            st.success(f"📍 **Location auto-detected:** {location_input} - Live weather data will be loaded automatically.")
+            st.success(f"📍 **Location auto-detected:** {location_input}")
+            st.warning("⚠️ **Please verify**: IP location may show your internet provider's servers, not your actual location. If incorrect, please enter your actual city manually.")
         elif location_input:
-            st.success("🌍 **Ready for live weather!** Location set - fetching real-time weather data now...")
+            st.success("🌍 **Location set** - fetching real-time weather data now...")
         elif not location_input:
-            st.info("💡 **Tip**: Your location should auto-detect on page load. If not, click 'Auto-Detect' or enter manually.")
+            st.info("💡 Enter your location above for weather data and calorie calculations.")
         
         # Auto-populate weather data if available
         live_weather_data = None
