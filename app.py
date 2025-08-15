@@ -1099,10 +1099,13 @@ def main():
                     st.session_state.location_detected = False
                     with st.spinner("Auto-detecting your location..."):
                         detected_location = get_location_from_ip()
-                        if detected_location and "Tampa" not in detected_location:
-                            # Override incorrect auto-detection with Tampa default
+                        # For this Tampa-based application, default to Tampa if IP location is not Florida-based
+                        if detected_location and ("Florida" in detected_location or "FL" in detected_location or "Tampa" in detected_location):
+                            st.session_state.user_location = detected_location
+                        else:
+                            # Use Tampa as default for this rucking app focused on Tampa area
                             st.session_state.user_location = "Tampa, FL, USA"
-                            st.session_state.location_detected = True
+                        st.session_state.location_detected = True
                             st.info(f"Auto-detected: {detected_location}, but defaulting to Tampa area as requested")
                         elif detected_location:
                             st.session_state.user_location = detected_location
@@ -1121,16 +1124,26 @@ def main():
                     location_input = st.session_state.user_location
             
             with col_loc2:
+                if st.button("🔄 Fix to Tampa", help="Override location detection and set to Tampa, FL"):
+                    st.session_state.user_location = "Tampa, FL, USA"
+                    st.success("Location set to Tampa, FL, USA")
+                    st.rerun()
+                
                 if st.button("📍 Auto-Detect", help="Try to detect your approximate location"):
                     with st.spinner("Detecting location..."):
                         detected_location = get_location_from_ip()
                         if detected_location:
-                            st.session_state.user_location = detected_location
-                            st.success(f"Detected: {detected_location}")
+                            # Show what was detected but don't automatically use incorrect locations
+                            if "Florida" in detected_location or "FL" in detected_location or "Tampa" in detected_location:
+                                st.session_state.user_location = detected_location
+                                st.success(f"Detected: {detected_location}")
+                            else:
+                                st.warning(f"Detected: {detected_location} (May be inaccurate)")
+                                st.info("IP geolocation often shows your ISP's server location, not your actual location")
+                                st.info("💡 Use 'Fix to Tampa' button if you're in the Tampa area")
                             st.rerun()
                         else:
                             st.error("Could not detect location. Please enter manually.")
-                            # Suggest Tampa area as fallback since user mentioned they're there
                             st.info("💡 **Tampa area?** Try: Tampa, FL, USA")
         
         # Quick location suggestions for Tampa area
