@@ -1106,10 +1106,6 @@ def main():
                             # Use Tampa as default for this rucking app focused on Tampa area
                             st.session_state.user_location = "Tampa, FL, USA"
                         st.session_state.location_detected = True
-                            st.info(f"Auto-detected: {detected_location}, but defaulting to Tampa area as requested")
-                        elif detected_location:
-                            st.session_state.user_location = detected_location
-                            st.session_state.location_detected = True
                 
                 location_input = st.text_input(
                     "Your Location",
