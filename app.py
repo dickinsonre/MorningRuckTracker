@@ -1178,11 +1178,10 @@ def main():
                     st.session_state.location_detected = False
                     with st.spinner("Auto-detecting your location..."):
                         detected_location = get_location_from_ip()
-                        # For this Tampa-based application, default to Tampa if IP location is not Florida-based
-                        if detected_location and ("Florida" in detected_location or "FL" in detected_location or "Tampa" in detected_location):
+                        # Use detected location if available, otherwise leave empty
+                        if detected_location:
                             st.session_state.user_location = detected_location
                         else:
-                            # Don't set any default location if IP detection fails or is inaccurate
                             st.session_state.user_location = ""
                         st.session_state.location_detected = True
                 
@@ -1203,18 +1202,13 @@ def main():
                     with st.spinner("Detecting location..."):
                         detected_location = get_location_from_ip()
                         if detected_location:
-                            # Show what was detected but don't automatically use incorrect locations
-                            if "Florida" in detected_location or "FL" in detected_location or "Tampa" in detected_location:
-                                st.session_state.user_location = detected_location
-                                st.success(f"Detected: {detected_location}")
-                            else:
-                                st.warning(f"Detected: {detected_location} (May be inaccurate)")
-                                st.info("IP geolocation often shows your ISP's server location, not your actual location")
-                                st.info("💡 Use 'Fix to Tampa' button if you're in the Tampa area")
+                            # Use detected location regardless of accuracy - let user decide if it's correct
+                            st.session_state.user_location = detected_location
+                            st.success(f"Detected: {detected_location}")
+                            st.info("Note: IP geolocation shows approximate location and may not be accurate")
                             st.rerun()
                         else:
                             st.error("Could not detect location. Please enter manually.")
-                            st.info("💡 **Tampa area?** Try: Tampa, FL, USA")
         
 
         # Show current location status
