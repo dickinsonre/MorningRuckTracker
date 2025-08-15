@@ -1199,11 +1199,6 @@ def main():
                     location_input = st.session_state.user_location
             
             with col_loc2:
-                if st.button("🔄 Fix to Tampa", help="Override location detection and set to Tampa, FL"):
-                    st.session_state.user_location = "Tampa, FL, USA"
-                    st.success("Location set to Tampa, FL, USA")
-                    st.rerun()
-                
                 if st.button("📍 Auto-Detect", help="Try to detect your approximate location"):
                     with st.spinner("Detecting location..."):
                         detected_location = get_location_from_ip()
@@ -1222,17 +1217,9 @@ def main():
                             st.info("💡 **Tampa area?** Try: Tampa, FL, USA")
         
 
-        # Show current location status with correction option
+        # Show current location status
         if st.session_state.user_location:
-            col_status1, col_status2 = st.columns([3, 1])
-            with col_status1:
-                st.info(f"📍 **Current Location:** {st.session_state.user_location}")
-            with col_status2:
-                if "Tampa" not in st.session_state.user_location:
-                    if st.button("🔧 Fix to Tampa", help="Reset location to Tampa area", key="fix_location"):
-                        st.session_state.user_location = "Tampa, FL, USA"
-                        st.success("Location corrected to Tampa!")
-                        st.rerun()
+            st.info(f"📍 **Current Location:** {st.session_state.user_location}")
         
         with col_weather_setup2:
             # Use the API key directly without showing it in the UI
