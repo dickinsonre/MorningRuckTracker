@@ -48,23 +48,41 @@ def load_css():
     .stNumberInput > div > div > input {
         background-color: #333 !important;
         color: white !important;
-        border: 1px solid white !important;
+        border: 2px solid white !important;
         font-size: 16px !important;
         padding: 0.5rem !important;
+        -webkit-appearance: none !important;
+        -webkit-text-fill-color: white !important;
+        opacity: 1 !important;
     }
     
     .stTextInput > div > div > input {
         background-color: #333 !important;
         color: white !important;
-        border: 1px solid white !important;
+        border: 2px solid white !important;
         font-size: 16px !important;
         padding: 0.5rem !important;
+        -webkit-appearance: none !important;
+        -webkit-text-fill-color: white !important;
+        opacity: 1 !important;
     }
     
     .stSelectbox > div > div > div {
         background-color: #333 !important;
         color: white !important;
-        border: 1px solid white !important;
+        border: 2px solid white !important;
+        font-size: 16px !important;
+        -webkit-appearance: none !important;
+    }
+    
+    /* iOS Safari specific overrides */
+    input[type="number"], input[type="text"], select {
+        -webkit-appearance: none !important;
+        -webkit-text-fill-color: white !important;
+        background-color: #333 !important;
+        color: white !important;
+        opacity: 1 !important;
+        border: 2px solid white !important;
     }
     
     .stMetric {
@@ -117,6 +135,36 @@ def load_css():
             font-size: 16px !important;
             padding: 0.75rem !important;
             width: 100% !important;
+            background-color: #333 !important;
+            color: white !important;
+            border: 2px solid white !important;
+            -webkit-appearance: none !important;
+            -webkit-text-fill-color: white !important;
+        }
+        
+        .stTextInput > div > div > input {
+            font-size: 16px !important;
+            padding: 0.75rem !important;
+            width: 100% !important;
+            background-color: #333 !important;
+            color: white !important;
+            border: 2px solid white !important;
+            -webkit-appearance: none !important;
+            -webkit-text-fill-color: white !important;
+        }
+        
+        .stSelectbox > div > div > div {
+            background-color: #333 !important;
+            color: white !important;
+            border: 2px solid white !important;
+            font-size: 16px !important;
+        }
+        
+        /* iOS specific fixes */
+        input[type="number"], input[type="text"] {
+            -webkit-appearance: none !important;
+            -webkit-text-fill-color: white !important;
+            opacity: 1 !important;
         }
         
         .stMetric [data-testid="metric-container"] > div {
