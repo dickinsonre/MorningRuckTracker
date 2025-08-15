@@ -5,8 +5,10 @@ description = "Add your description here"
 requires-python = ">=3.11"
 dependencies = [
     "datetime>=5.5",
+    "folium>=0.20.0",
     "geopy>=2.4.1",
     "numpy>=2.3.1",
     "requests>=2.32.4",
+    "streamlit-folium>=0.25.1",
     "streamlit>=1.46.1",
 ]

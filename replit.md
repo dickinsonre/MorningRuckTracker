@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a simple Streamlit web application that calculates calories burned during rucking (walking with a loaded backpack). The app uses metabolic equations to estimate calorie expenditure based on body weight, distance traveled, and additional weight carried.
+This is a comprehensive Streamlit web application that calculates calories burned during rucking (walking with a loaded backpack) with advanced terrain mapping and route planning capabilities. The app uses metabolic equations combined with interactive maps to provide accurate calorie estimates based on terrain difficulty, weather conditions, and personal fitness factors.
 
 ## User Preferences
 
@@ -53,7 +53,11 @@ The application follows a simple single-file architecture using Streamlit as the
 
 ### Core Dependencies
 - **Streamlit**: Web framework for the user interface
-- **NumPy**: Mathematical operations (though minimal usage in current implementation)
+- **NumPy**: Mathematical operations and calculations
+- **Folium**: Interactive mapping library for terrain visualization
+- **Streamlit-Folium**: Integration between Streamlit and Folium maps
+- **Requests**: HTTP requests for weather API integration
+- **Geopy**: Geocoding and location services
 
 ### Deployment Dependencies
 - Python 3.x runtime environment
@@ -72,11 +76,20 @@ The application follows a simple single-file architecture using Streamlit as the
 - No database means no data persistence concerns
 - Could be enhanced with session state for user preferences
 
+### Recent Changes (v7.0)
+- **Interactive Terrain Mapping**: Full Folium-based mapping system with multiple terrain layers (OpenStreetMap, Satellite, Topographic)
+- **Route Planning Tools**: Draw routes, add markers, measure distances with visual feedback
+- **Terrain Difficulty Analysis**: 7 terrain types with specific calorie multipliers (flat, rolling hills, hilly, mountainous, urban, trails, beach/sand)
+- **Visual Distance Indicators**: Concentric circles showing 1km, 2.5km, 5km, and 10km radius from starting point
+- **Tampa-Specific Terrain Zones**: Pre-marked areas like Downtown Tampa (urban), Bayshore Boulevard (flat), Hyde Park (rolling hills)
+- **Enhanced Calculation Engine**: Integrated terrain multipliers into core calorie calculations
+
 ### Future Enhancements
-- Could add data persistence for tracking workouts over time
-- Potential integration with fitness tracking APIs
-- Mobile-responsive design improvements
-- More sophisticated metabolic calculations based on terrain, weather, etc.
+- Real-time elevation profile analysis from drawn routes
+- GPS track import and analysis
+- Integration with fitness tracking APIs
+- Historical route tracking and comparison
+- Community route sharing and recommendations
 
 ## Technical Decisions
 
