@@ -53,6 +53,20 @@ def load_css():
         padding: 0.5rem !important;
     }
     
+    .stTextInput > div > div > input {
+        background-color: #333 !important;
+        color: white !important;
+        border: 1px solid white !important;
+        font-size: 16px !important;
+        padding: 0.5rem !important;
+    }
+    
+    .stSelectbox > div > div > div {
+        background-color: #333 !important;
+        color: white !important;
+        border: 1px solid white !important;
+    }
+    
     .stMetric {
         background-color: #111 !important;
         border: 1px solid #333 !important;
@@ -1107,9 +1121,9 @@ def main():
             col_loc1, col_loc2 = st.columns([3, 1])
             
             with col_loc1:
-                # Initialize session state for location - Default to Tampa area
+                # Initialize session state for location - No default location
                 if 'user_location' not in st.session_state:
-                    st.session_state.user_location = "Tampa, FL, USA"  # Default to Tampa since user is in Tampa area
+                    st.session_state.user_location = ""  # No default location
                 
                 # Auto-detect location on first load if not already set, but override incorrect detection
                 if 'location_detected' not in st.session_state:
@@ -1120,14 +1134,14 @@ def main():
                         if detected_location and ("Florida" in detected_location or "FL" in detected_location or "Tampa" in detected_location):
                             st.session_state.user_location = detected_location
                         else:
-                            # Use Tampa as default for this rucking app focused on Tampa area
-                            st.session_state.user_location = "Tampa, FL, USA"
+                            # Don't set any default location if IP detection fails or is inaccurate
+                            st.session_state.user_location = ""
                         st.session_state.location_detected = True
                 
                 location_input = st.text_input(
                     "Your Location",
                     value=st.session_state.user_location,
-                    placeholder="e.g., Tampa, FL, USA",
+                    placeholder="e.g., New York, NY, USA",
                     help="Enter your city, state/region, and country for accurate weather data",
                     key="location_text_input"
                 )
