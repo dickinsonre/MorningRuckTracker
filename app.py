@@ -1864,15 +1864,18 @@ def main():
             elif show_map:
                 st.info("Enter a location above to display the interactive map")
             
-            # Sleep Impact Analysis
+            # Sleep Impact Analysis & Unit Conversions
             st.markdown("---")
-            st.subheader("😴 Sleep Impact Analysis & Weather Forecast")
+            st.subheader("😴 Sleep Impact Analysis & Weather Forecast | 🔄 Unit Conversions")
             
-            # Create two main columns for Sleep and Weather Forecast
-            col_sleep_main, col_weather_main = st.columns(2)
+            # Create two main columns for Sleep/Weather and Unit Conversions
+            col_sleep_weather, col_conversions = st.columns(2)
             
-            # Sleep Impact Analysis in first column
-            with col_sleep_main:
+            # Sleep Impact Analysis & Weather Forecast in first column
+            with col_sleep_weather:
+                st.markdown("**😴 Sleep Impact Analysis & Weather Forecast**")
+                
+                # Sleep Impact Analysis sub-section
                 st.markdown("**Sleep Impact Analysis**")
                 sleep_analysis = calculate_sleep_impact(rucking_time, intensity_level, time_of_day)
                 
@@ -1897,8 +1900,7 @@ def main():
                 for rec in sleep_analysis["recommendations"]:
                     st.write(f"• {rec}")
             
-            # Weather Forecast in second column
-            with col_weather_main:
+                # Weather Forecast sub-section
                 st.markdown("**Tomorrow's Weather Forecast**")
                 
                 # Use live weather data if available, otherwise demo data
@@ -1971,6 +1973,43 @@ def main():
                 else:
                     st.error("Unable to load weather data")
             
+            # Unit Conversions in second column
+            with col_conversions:
+                st.markdown("**🔄 Unit Conversions**")
+                
+                if body_weight > 0:
+                    st.write(f"**Body Weight:**")
+                    st.write(f"{body_weight:.1f} kg = {kg_to_lbs(body_weight):.1f} lbs")
+                
+                if distance > 0:
+                    st.write(f"**Distance:**")
+                    st.write(f"{distance:.1f} km = {km_to_miles(distance):.1f} miles")
+                
+                if carried_weight > 0:
+                    st.write(f"**Carried Weight:**")
+                    st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
+                
+                # Additional conversion metrics
+                if rucking_speed > 0:
+                    st.write(f"**Speed:**")
+                    st.write(f"{rucking_speed:.1f} km/h = {km_to_miles(rucking_speed):.1f} mph")
+                
+                if rucking_time > 0 and distance > 0:
+                    pace_min_km = 60 / rucking_speed if rucking_speed > 0 else 0
+                    pace_min_mile = pace_min_km / 0.621371 if pace_min_km > 0 else 0
+                    st.write(f"**Pace:**")
+                    st.write(f"{pace_min_km:.1f} min/km = {pace_min_mile:.1f} min/mile")
+                
+                # Energy metrics conversions
+                if adjusted_calories > 0:
+                    calories_per_kg = adjusted_calories / body_weight
+                    st.write(f"**Energy Efficiency:**")
+                    st.write(f"{calories_per_kg:.1f} cal/kg")
+                    
+                    calories_per_km = adjusted_calories / distance
+                    st.write(f"**Energy per Distance:**")
+                    st.write(f"{calories_per_km:.0f} cal/km = {calories_per_km * 0.621371:.0f} cal/mile")
+            
             # Data Source Information
             st.markdown("---")
             st.subheader("📊 Data Sources")
@@ -2009,21 +2048,7 @@ def main():
         else:
             st.error(f"❌ Input Error: {error_message}")
         
-        # Unit conversions section within the second column
-        st.markdown("---")
-        st.subheader("🔄 Unit Conversions")
-        
-        if body_weight > 0:
-            st.write(f"**Body Weight:**")
-            st.write(f"{body_weight:.1f} kg = {kg_to_lbs(body_weight):.1f} lbs")
-        
-        if distance > 0:
-            st.write(f"**Distance:**")
-            st.write(f"{distance:.1f} km = {km_to_miles(distance):.1f} miles")
-        
-        if carried_weight > 0:
-            st.write(f"**Carried Weight:**")
-            st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
+
     
     # Information section - outside the columns
     st.markdown("---")
