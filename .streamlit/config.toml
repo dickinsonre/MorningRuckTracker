@@ -1,3 +1,10 @@
+[theme]
+primaryColor = "#FF4B4B"  # Vibrant accent for buttons/sliders
+backgroundColor = "#0E1117"  # Deeper dark background
+secondaryBackgroundColor = "#262730"  # For inputs/sections
+textColor = "#FAFAFA"  # Light text for readability
+font = "sans serif"  # Clean modern font
+
 [server]
 headless = true
 address = "0.0.0.0"

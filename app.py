@@ -12,22 +12,34 @@ from streamlit_folium import st_folium
 def load_css():
     css = """
     <style>
+    /* Global App Styling */
     .stApp {
-        background-color: black;
+        background: linear-gradient(135deg, #0E1117 0%, #1A1B26 100%);
+        font-family: 'Arial', sans-serif;
     }
     
     .main .block-container {
-        background-color: black;
-        padding: 1rem;
-        border-radius: 10px;
-        border: 2px solid #333;
-        margin-top: 0.5rem;
+        background: rgba(14, 17, 23, 0.95);
+        padding: 2rem;
+        border-radius: 15px;
+        border: 1px solid #FF4B4B20;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(255, 75, 75, 0.1);
+        margin-top: 1rem;
         max-width: 100% !important;
         width: 100% !important;
     }
     
-    h1, h2, h3, p, div, span, .stMarkdown {
-        color: white !important;
+    /* Typography */
+    h1, h2, h3 { 
+        color: #FF4B4B !important; 
+        font-family: 'Arial', sans-serif !important;
+        font-weight: 600 !important;
+        text-shadow: 0 2px 4px rgba(255, 75, 75, 0.2);
+    }
+    
+    p, div, span, .stMarkdown {
+        color: #FAFAFA !important;
     }
     
     h1 {
@@ -45,34 +57,70 @@ def load_css():
         margin-bottom: 0.6rem !important;
     }
     
+    /* Modern Input Fields */
     .stNumberInput > div > div > input {
-        background-color: #333 !important;
-        color: white !important;
-        border: 2px solid white !important;
+        background: rgba(38, 39, 48, 0.8) !important;
+        color: #FAFAFA !important;
+        border: 2px solid rgba(255, 75, 75, 0.3) !important;
+        border-radius: 10px !important;
         font-size: 16px !important;
-        padding: 0.5rem !important;
+        padding: 12px !important;
+        transition: all 0.3s ease !important;
         -webkit-appearance: none !important;
-        -webkit-text-fill-color: white !important;
+        -webkit-text-fill-color: #FAFAFA !important;
         opacity: 1 !important;
+    }
+    
+    .stNumberInput > div > div > input:focus {
+        border-color: #FF4B4B !important;
+        box-shadow: 0 0 15px rgba(255, 75, 75, 0.3) !important;
+        background: rgba(38, 39, 48, 1) !important;
     }
     
     .stTextInput > div > div > input {
-        background-color: #333 !important;
-        color: white !important;
-        border: 2px solid white !important;
+        background: rgba(38, 39, 48, 0.8) !important;
+        color: #FAFAFA !important;
+        border: 2px solid rgba(255, 75, 75, 0.3) !important;
+        border-radius: 10px !important;
         font-size: 16px !important;
-        padding: 0.5rem !important;
+        padding: 12px !important;
+        transition: all 0.3s ease !important;
         -webkit-appearance: none !important;
-        -webkit-text-fill-color: white !important;
+        -webkit-text-fill-color: #FAFAFA !important;
         opacity: 1 !important;
     }
     
+    .stTextInput > div > div > input:focus {
+        border-color: #FF4B4B !important;
+        box-shadow: 0 0 15px rgba(255, 75, 75, 0.3) !important;
+        background: rgba(38, 39, 48, 1) !important;
+    }
+    
     .stSelectbox > div > div > div {
-        background-color: #333 !important;
-        color: white !important;
-        border: 2px solid white !important;
+        background: rgba(38, 39, 48, 0.8) !important;
+        color: #FAFAFA !important;
+        border: 2px solid rgba(255, 75, 75, 0.3) !important;
+        border-radius: 10px !important;
         font-size: 16px !important;
-        -webkit-appearance: none !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    /* Modern Buttons */
+    .stButton > button {
+        background: linear-gradient(135deg, #FF4B4B, #E03A3A) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 10px !important;
+        padding: 12px 24px !important;
+        font-weight: 600 !important;
+        transition: all 0.3s ease !important;
+        box-shadow: 0 4px 15px rgba(255, 75, 75, 0.3) !important;
+    }
+    
+    .stButton > button:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 75, 75, 0.4) !important;
+        background: linear-gradient(135deg, #E03A3A, #CC3333) !important;
     }
     
     /* iOS Safari specific overrides */
@@ -85,15 +133,33 @@ def load_css():
         border: 2px solid white !important;
     }
     
+    /* Enhanced Metrics */
     .stMetric {
-        background-color: #111 !important;
-        border: 1px solid #333 !important;
-        color: white !important;
-        margin-bottom: 0.5rem !important;
+        background: linear-gradient(135deg, rgba(38, 39, 48, 0.9), rgba(26, 27, 38, 0.9)) !important;
+        border: 1px solid rgba(255, 75, 75, 0.2) !important;
+        border-radius: 12px !important;
+        padding: 1rem !important;
+        color: #FAFAFA !important;
+        margin-bottom: 1rem !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+        transition: transform 0.2s ease !important;
+    }
+    
+    .stMetric:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(255, 75, 75, 0.1) !important;
     }
     
     .stMetric > div > div {
-        color: white !important;
+        color: #FAFAFA !important;
+    }
+    
+    /* Info/Success/Warning boxes */
+    .stAlert {
+        background: rgba(38, 39, 48, 0.8) !important;
+        border-radius: 10px !important;
+        border-left: 4px solid #FF4B4B !important;
+        backdrop-filter: blur(10px) !important;
     }
     
     .stMetric [data-testid="metric-container"] > div {
@@ -972,14 +1038,26 @@ def main():
     # Load custom CSS for background
     load_css()
     
-    st.title("🎒 NS Morning Ruck Calorie Counter")
+    # Enhanced title with modern styling
     st.markdown("""
-    **Best way to begin the day!** Approx 5 km, approx 1 hr on foot. No one fails, everyone wins.
-    
-    **Meet @ gym** Bring: backpack, towel, outdoor shoes
-    
-    ✓ Optimal zone two cardio ✓ Vital morning sunlight
-    """)
+    <div style='text-align: center; margin-bottom: 2rem;'>
+        <h1 style='font-size: 3rem; background: linear-gradient(135deg, #FF4B4B, #FF6B6B); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;'>
+            🎒 NS Morning Ruck Calorie Counter
+        </h1>
+        <p style='font-size: 1.2rem; color: #B0B0B0; margin-bottom: 1rem; font-style: italic;'>
+            Best way to begin the day! Approx 5 km, approx 1 hr on foot. No one fails, everyone wins.
+        </p>
+        <div style='background: rgba(38, 39, 48, 0.8); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 75, 75, 0.2); margin: 1rem auto; max-width: 600px;'>
+            <p style='color: #FF4B4B; font-weight: 600; margin-bottom: 0.5rem;'>Meet @ gym</p>
+            <p style='color: #FAFAFA; margin-bottom: 1rem;'>Bring: backpack, towel, outdoor shoes</p>
+            <div style='display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;'>
+                <span style='color: #4CAF50;'>✓ Optimal zone two cardio</span>
+                <span style='color: #4CAF50;'>✓ Vital morning sunlight</span>
+            </div>
+        </div>
+        <div style='width: 100px; height: 3px; background: linear-gradient(135deg, #FF4B4B, #FF6B6B); margin: 1rem auto; border-radius: 2px;'></div>
+    </div>
+    """, unsafe_allow_html=True)
     st.markdown("---")
     st.markdown("Estimate calories burned during rucking based on your body weight, distance covered, and weight carried.")
     
@@ -988,7 +1066,13 @@ def main():
     col1, col2 = st.columns([3, 2])
     
     with col1:
-        st.subheader("Input Parameters")
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>📊 Input Parameters</h2>
+            <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Enter your personal details and activity parameters</p>
+        </div>
+        """, unsafe_allow_html=True)
         
         # Input fields
         body_weight = st.number_input(
@@ -1037,7 +1121,13 @@ def main():
         )
         
         # New advanced inputs
-        st.subheader("Advanced Settings")
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>⚙️ Advanced Settings</h2>
+            <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Fine-tune your calculations with additional parameters</p>
+        </div>
+        """, unsafe_allow_html=True)
         
         col_adv1, col_adv2 = st.columns(2)
         
@@ -1095,7 +1185,13 @@ def main():
             )
         
         # Terrain Selection Section
-        st.subheader("🗺️ Terrain & Route Planning")
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>🗺️ Terrain & Route Planning</h2>
+            <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Choose terrain difficulty and plan your route</p>
+        </div>
+        """, unsafe_allow_html=True)
         
         col_terrain1, col_terrain2 = st.columns(2)
         
@@ -1127,7 +1223,13 @@ def main():
                 st.info("🗺️ Map will appear below with terrain layers and distance circles")
         
         # BMR and Fitness Level Section
-        st.subheader("🏃 Personal Fitness Profile (Optional)")
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>🏃 Personal Fitness Profile</h2>
+            <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Optional: Enhanced BMR calculations and heart rate zones</p>
+        </div>
+        """, unsafe_allow_html=True)
         
         col_profile1, col_profile2 = st.columns(2)
         
@@ -1161,7 +1263,13 @@ def main():
             st.caption(f"**{fitness_level.title()}:** {fitness_desc} ({fitness_multiplier:.2f}x multiplier)")
         
         # Weather Data Section
-        st.subheader("🌍 Live Weather Data (Optional)")
+        st.markdown("""
+        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>🌍 Live Weather Data</h2>
+            <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Automatic weather-based calorie adjustments</p>
+        </div>
+        """, unsafe_allow_html=True)
         
         col_weather_setup1, col_weather_setup2 = st.columns(2)
         
