@@ -1081,8 +1081,8 @@ def main():
     st.markdown("Estimate calories burned during rucking based on your body weight, distance covered, and weight carried.")
     
     # Responsive layout - single column on mobile, two columns on desktop
-    # Desktop-optimized wider layout with better proportions
-    col1, col2 = st.columns([2, 1])
+    # Two-column wide layout for desktop
+    col1, col2 = st.columns([1, 1])
     
     with col1:
         st.markdown("""
@@ -1148,7 +1148,7 @@ def main():
         </div>
         """, unsafe_allow_html=True)
         
-        col_adv1, col_adv2, col_adv3 = st.columns(3)
+        col_adv1, col_adv2 = st.columns(2)
         
         with col_adv1:
             age = st.number_input(
@@ -1212,7 +1212,7 @@ def main():
         </div>
         """, unsafe_allow_html=True)
         
-        col_terrain1, col_terrain2, col_terrain3 = st.columns(3)
+        col_terrain1, col_terrain2 = st.columns(2)
         
         with col_terrain1:
             terrain_type = st.selectbox(
@@ -1240,16 +1240,18 @@ def main():
             
             if show_map:
                 st.info("🗺️ Map will appear below with terrain layers and distance circles")
-        
-        with col_terrain3:
+            
             st.markdown("**Quick Terrain Guide:**")
-            st.caption("🏞️ **Flat:** Roads, tracks (+0%)")
-            st.caption("🌊 **Rolling Hills:** Gentle slopes (+15%)")  
-            st.caption("⛰️ **Hilly:** Steep inclines (+30%)")
-            st.caption("🏔️ **Mountainous:** Very steep (+50%)")
-            st.caption("🏙️ **Urban:** City streets (+10%)")
-            st.caption("🌲 **Trails:** Uneven paths (+25%)")
-            st.caption("🏖️ **Beach/Sand:** Soft surface (+40%)")
+            col_guide1, col_guide2 = st.columns(2)
+            with col_guide1:
+                st.caption("🏞️ **Flat:** Roads, tracks (+0%)")
+                st.caption("🌊 **Rolling Hills:** Gentle slopes (+15%)")  
+                st.caption("⛰️ **Hilly:** Steep inclines (+30%)")
+                st.caption("🏔️ **Mountainous:** Very steep (+50%)")
+            with col_guide2:
+                st.caption("🏙️ **Urban:** City streets (+10%)")
+                st.caption("🌲 **Trails:** Uneven paths (+25%)")
+                st.caption("🏖️ **Beach/Sand:** Soft surface (+40%)")
         
         # BMR and Fitness Level Section
         st.markdown("""
@@ -1260,7 +1262,7 @@ def main():
         </div>
         """, unsafe_allow_html=True)
         
-        col_profile1, col_profile2, col_profile3 = st.columns(3)
+        col_profile1, col_profile2 = st.columns(2)
         
         with col_profile1:
             height = st.number_input(
@@ -1290,14 +1292,16 @@ def main():
             # Show fitness level description
             fitness_multiplier, fitness_desc = get_fitness_multiplier(fitness_level)
             st.caption(f"**{fitness_level.title()}:** {fitness_desc} ({fitness_multiplier:.2f}x multiplier)")
-        
-        with col_profile3:
+            
             st.markdown("**Fitness Level Guide:**")
-            st.caption("🟢 **Beginner:** New to exercise (0.9x)")
-            st.caption("🟡 **Recreational:** Light activity (0.95x)")
-            st.caption("🟠 **Intermediate:** Regular workouts (1.0x)")
-            st.caption("🔴 **Advanced:** Serious training (1.05x)")
-            st.caption("💪 **Elite:** Competition level (1.1x)")
+            col_fit1, col_fit2 = st.columns(2)
+            with col_fit1:
+                st.caption("🟢 **Beginner:** New to exercise (0.9x)")
+                st.caption("🟡 **Recreational:** Light activity (0.95x)")
+                st.caption("🟠 **Intermediate:** Regular workouts (1.0x)")
+            with col_fit2:
+                st.caption("🔴 **Advanced:** Serious training (1.05x)")
+                st.caption("💪 **Elite:** Competition level (1.1x)")
             st.info("💡 Higher fitness = more efficient calorie burn")
         
         # Weather Data Section
@@ -1309,7 +1313,7 @@ def main():
         </div>
         """, unsafe_allow_html=True)
         
-        col_weather_setup1, col_weather_setup2, col_weather_setup3 = st.columns(3)
+        col_weather_setup1, col_weather_setup2 = st.columns(2)
         
         with col_weather_setup1:
             col_loc1, col_loc2 = st.columns([3, 1])
