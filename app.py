@@ -392,12 +392,8 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ru
     
     # Terrain difficulty adjustment with enhanced hills and trails support
     terrain_result = get_terrain_difficulty(terrain_type, elevation_gain, trail_conditions)
-    if len(terrain_result) == 4:
-        terrain_multiplier, terrain_desc, _, difficulty_factors = terrain_result
-    else:
-        # Fallback for backward compatibility
-        terrain_multiplier, terrain_desc, _ = terrain_result
-        difficulty_factors = []
+    # get_terrain_difficulty always returns 4 values: (multiplier, description, color, difficulty_factors)
+    terrain_multiplier, terrain_desc, _, difficulty_factors = terrain_result
     
     # Adjusted MET value accounting for weight, terrain conditions, terrain difficulty, and fitness level
     adjusted_met = base_met * weight_factor * terrain_factor * terrain_multiplier * fitness_multiplier
@@ -692,7 +688,17 @@ def get_coordinates_from_location(location_name):
         geolocator = Nominatim(user_agent="rucking_calorie_calculator")
         location = geolocator.geocode(location_name)
         if location:
-            return location.latitude, location.longitude
+            # Safely extract coordinates with proper error handling
+            try:
+                lat = getattr(location, 'latitude', None)
+                lon = getattr(location, 'longitude', None)
+                if lat is not None and lon is not None:
+                    return lat, lon
+                else:
+                    return None, None
+            except Exception:
+                # If accessing attributes fails, return None
+                return None, None
         else:
             return None, None
     except Exception as e:
@@ -1035,7 +1041,7 @@ def analyze_route_elevation(start_lat, start_lon, end_lat, end_lon):
     else:
         terrain = "mountainous"
     
-    difficulty_multiplier, description, _ = get_terrain_difficulty(terrain)
+    difficulty_multiplier, description, _, _ = get_terrain_difficulty(terrain)
     
     return {
         "distance_km": round(distance, 2),
@@ -1322,11 +1328,8 @@ def main():
             
             # Show enhanced terrain impact
             terrain_result = get_terrain_difficulty(terrain_type, elevation_gain, trail_conditions)
-            if len(terrain_result) == 4:
-                terrain_multiplier, terrain_desc, terrain_color, difficulty_factors = terrain_result
-            else:
-                terrain_multiplier, terrain_desc, terrain_color = terrain_result
-                difficulty_factors = []
+            # get_terrain_difficulty always returns 4 values: (multiplier, description, color, difficulty_factors)
+            terrain_multiplier, terrain_desc, terrain_color, difficulty_factors = terrain_result
                 
             terrain_impact = (terrain_multiplier - 1.0) * 100
             if terrain_impact > 0:
