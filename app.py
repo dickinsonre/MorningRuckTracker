@@ -1592,125 +1592,122 @@ def main():
             # Apply weather adjustments
             adjusted_calories, weather_factor, weather_desc = apply_weather_adjustment(base_calories, temperature, humidity)
             
-            # Display results
+            # Display results in a two-column layout
             st.subheader("📊 Results")
             
-            # Use the user-provided rucking speed for intensity level
-            pace_kmh = rucking_speed
+            # Create main columns for entire results section
+            col_results, col_analysis = st.columns([1, 1])
             
-            # Determine intensity level
-            if pace_kmh <= 3.0:
-                intensity_level = "🟢 Easy Pace"
-                intensity_desc = "Slow walk"
-            elif pace_kmh <= 4.0:
-                intensity_level = "🟡 Moderate Pace"
-                intensity_desc = "Moderate walk"
-            elif pace_kmh <= 5.0:
-                intensity_level = "🟠 Brisk Pace"
-                intensity_desc = "Brisk walk"
-            elif pace_kmh <= 6.0:
-                intensity_level = "🔴 Fast Pace"
-                intensity_desc = "Very brisk walk"
-            elif pace_kmh <= 7.0:
-                intensity_level = "🔴 Very Fast Pace"
-                intensity_desc = "Fast walk/light jog"
-            else:
-                intensity_level = "🔴 Jogging Pace"
-                intensity_desc = "Jogging"
-            
-            # Show intensity level
-            st.info(f"**Intensity Level:** {intensity_level} ({intensity_desc})")
-            
-            # Weather adjustment info
-            if weather_factor > 1.0:
-                st.info(f"🌡️ **Weather Adjustment:** +{((weather_factor-1)*100):.0f}% calories ({weather_desc})")
-            
-            # Main result
-            st.metric(
-                label="Weather-Adjusted Calories Burned",
-                value=f"{adjusted_calories:.0f} cal",
-                delta=f"+{adjusted_calories-base_calories:.0f} cal" if weather_factor > 1.0 else None,
-                help="Calories adjusted for weather conditions"
-            )
-            
-            # Additional metrics
-            col_met1, col_met2, col_met3 = st.columns(3)
-            
-            with col_met1:
-                total_weight = body_weight + carried_weight
-                st.metric(
-                    label="Total Weight Carried",
-                    value=f"{total_weight:.1f} kg",
-                    help="Your body weight plus carried weight"
-                )
-            
-            with col_met2:
-                weight_ratio = (carried_weight / body_weight) * 100
+            # Column 1: Results and Metrics
+            with col_results:
+                # Use the user-provided rucking speed for intensity level
+                pace_kmh = rucking_speed
                 
-                # Determine load level indicator
-                if weight_ratio <= 15:
-                    load_indicator = "🟢 Beginner"
-                elif weight_ratio <= 25:
-                    load_indicator = "🟡 Intermediate"
-                elif weight_ratio <= 35:
-                    load_indicator = "🟠 Advanced"
-                elif weight_ratio <= 50:
-                    load_indicator = "🔴 Military"
+                # Determine intensity level
+                if pace_kmh <= 3.0:
+                    intensity_level = "🟢 Easy Pace"
+                    intensity_desc = "Slow walk"
+                elif pace_kmh <= 4.0:
+                    intensity_level = "🟡 Moderate Pace"
+                    intensity_desc = "Moderate walk"
+                elif pace_kmh <= 5.0:
+                    intensity_level = "🟠 Brisk Pace"
+                    intensity_desc = "Brisk walk"
+                elif pace_kmh <= 6.0:
+                    intensity_level = "🔴 Fast Pace"
+                    intensity_desc = "Very brisk walk"
+                elif pace_kmh <= 7.0:
+                    intensity_level = "🔴 Very Fast Pace"
+                    intensity_desc = "Fast walk/light jog"
                 else:
-                    load_indicator = "⚠️ Extreme"
+                    intensity_level = "🔴 Jogging Pace"
+                    intensity_desc = "Jogging"
                 
+                # Show intensity level
+                st.info(f"**Intensity Level:** {intensity_level} ({intensity_desc})")
+                
+                # Weather adjustment info
+                if weather_factor > 1.0:
+                    st.info(f"🌡️ **Weather Adjustment:** +{((weather_factor-1)*100):.0f}% calories ({weather_desc})")
+                
+                # Main result
                 st.metric(
-                    label=f"Load Percentage {load_indicator}",
-                    value=f"{weight_ratio:.1f}%",
-                    help="Carried weight as percentage of body weight with difficulty level"
+                    label="Weather-Adjusted Calories Burned",
+                    value=f"{adjusted_calories:.0f} cal",
+                    delta=f"+{adjusted_calories-base_calories:.0f} cal" if weather_factor > 1.0 else None,
+                    help="Calories adjusted for weather conditions"
                 )
             
-            with col_met3:
-                pace_kmh = distance / rucking_time
-                st.metric(
-                    label="Average Pace",
-                    value=f"{pace_kmh:.1f} km/h",
-                    help="Average speed during the ruck"
-                )
+                # Additional metrics
+                col_met1, col_met2, col_met3 = st.columns(3)
+                
+                with col_met1:
+                    total_weight = body_weight + carried_weight
+                    st.metric(
+                        label="Total Weight Carried",
+                        value=f"{total_weight:.1f} kg",
+                        help="Your body weight plus carried weight"
+                    )
+                
+                with col_met2:
+                    weight_ratio = (carried_weight / body_weight) * 100
+                    
+                    # Determine load level indicator
+                    if weight_ratio <= 15:
+                        load_indicator = "🟢 Beginner"
+                    elif weight_ratio <= 25:
+                        load_indicator = "🟡 Intermediate"
+                    elif weight_ratio <= 35:
+                        load_indicator = "🟠 Advanced"
+                    elif weight_ratio <= 50:
+                        load_indicator = "🔴 Military"
+                    else:
+                        load_indicator = "⚠️ Extreme"
+                    
+                    st.metric(
+                        label=f"Load Percentage {load_indicator}",
+                        value=f"{weight_ratio:.1f}%",
+                        help="Carried weight as percentage of body weight with difficulty level"
+                    )
+                
+                with col_met3:
+                    pace_kmh = distance / rucking_time
+                    st.metric(
+                        label="Average Pace",
+                        value=f"{pace_kmh:.1f} km/h",
+                        help="Average speed during the ruck"
+                    )
+                
+                # Additional row of metrics
+                col_met4, col_met5, col_met6 = st.columns(3)
+                
+                with col_met4:
+                    calories_per_km = adjusted_calories / distance
+                    st.metric(
+                        label="Calories per km",
+                        value=f"{calories_per_km:.0f} cal/km",
+                        help="Weather-adjusted calories burned per kilometer"
+                    )
+                
+                with col_met5:
+                    calories_per_hour = adjusted_calories / rucking_time
+                    st.metric(
+                        label="Calories per hour",
+                        value=f"{calories_per_hour:.0f} cal/h",
+                        help="Weather-adjusted calories burned per hour"
+                    )
+                
+                with col_met6:
+                    pace_min_km = 60 / pace_kmh
+                    st.metric(
+                        label="Pace (min/km)",
+                        value=f"{pace_min_km:.1f} min/km",
+                        help="Minutes per kilometer"
+                    )
             
-            # Additional row of metrics
-            col_met4, col_met5, col_met6 = st.columns(3)
-            
-            with col_met4:
-                calories_per_km = adjusted_calories / distance
-                st.metric(
-                    label="Calories per km",
-                    value=f"{calories_per_km:.0f} cal/km",
-                    help="Weather-adjusted calories burned per kilometer"
-                )
-            
-            with col_met5:
-                calories_per_hour = adjusted_calories / rucking_time
-                st.metric(
-                    label="Calories per hour",
-                    value=f"{calories_per_hour:.0f} cal/h",
-                    help="Weather-adjusted calories burned per hour"
-                )
-            
-            with col_met6:
-                pace_min_km = 60 / pace_kmh
-                st.metric(
-                    label="Pace (min/km)",
-                    value=f"{pace_min_km:.1f} min/km",
-                    help="Minutes per kilometer"
-                )
-            
-            # Advanced Features Section
-            st.markdown("---")
-            st.subheader("💗 Heart Rate Zones & Metabolic Analysis | 🗺️ Terrain Analysis")
-            
-            # Create two main columns: col1 for Heart Rate Zones & Metabolic Analysis, col2 for Terrain Analysis
-            col1_hr_metabolic, col2_terrain = st.columns(2)
-            
-            # Column 1: Heart Rate Zones & Metabolic Analysis
-            with col1_hr_metabolic:
+            # Column 2: Analysis Sections
+            with col_analysis:
                 st.markdown("**💗 Heart Rate Zones & Metabolic Analysis**")
-                
                 # Heart Rate Zones sub-section
                 st.markdown("**Heart Rate Zones**")
                 heart_rate_zones, max_hr = calculate_heart_rate_zones(age)
@@ -1782,9 +1779,8 @@ def main():
                         st.caption("📊 Standard efficiency")
                     
                     st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
-            
-            # Column 2: Terrain Analysis
-            with col2_terrain:
+                
+                # Terrain Analysis section
                 st.markdown("**🗺️ Terrain Analysis**")
                 
                 # Terrain Impact
@@ -1826,8 +1822,45 @@ def main():
                 st.write(f"• Weight: {calorie_data['weight_factor']:.2f}x")
                 st.write(f"• Terrain: {calorie_data['terrain_multiplier']:.2f}x") 
                 st.write(f"• Fitness: {calorie_data['fitness_multiplier']:.2f}x")
+                
+                # Unit Conversions section
+                st.markdown("---")
+                st.markdown("**🔄 Unit Conversions**")
+                
+                if body_weight > 0:
+                    st.write(f"**Body Weight:**")
+                    st.write(f"{body_weight:.1f} kg = {kg_to_lbs(body_weight):.1f} lbs")
+                
+                if distance > 0:
+                    st.write(f"**Distance:**")
+                    st.write(f"{distance:.1f} km = {km_to_miles(distance):.1f} miles")
+                
+                if carried_weight > 0:
+                    st.write(f"**Carried Weight:**")
+                    st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
+                
+                # Additional conversion metrics
+                if rucking_speed > 0:
+                    st.write(f"**Speed:**")
+                    st.write(f"{rucking_speed:.1f} km/h = {km_to_miles(rucking_speed):.1f} mph")
+                
+                if rucking_time > 0 and distance > 0:
+                    pace_min_km = 60 / rucking_speed if rucking_speed > 0 else 0
+                    pace_min_mile = pace_min_km / 0.621371 if pace_min_km > 0 else 0
+                    st.write(f"**Pace:**")
+                    st.write(f"{pace_min_km:.1f} min/km = {pace_min_mile:.1f} min/mile")
+                
+                # Energy metrics conversions
+                if adjusted_calories > 0:
+                    calories_per_kg = adjusted_calories / body_weight
+                    st.write(f"**Energy Efficiency:**")
+                    st.write(f"{calories_per_kg:.1f} cal/kg")
+                    
+                    calories_per_km = adjusted_calories / distance
+                    st.write(f"**Energy per Distance:**")
+                    st.write(f"{calories_per_km:.0f} cal/km = {calories_per_km * 0.621371:.0f} cal/mile")
             
-            # Interactive Map Display
+            # Interactive Map Display (outside of columns, full width)
             if show_map and location_input:
                 st.markdown("---")
                 st.subheader("🗺️ Interactive Route Map")
@@ -1864,21 +1897,17 @@ def main():
             elif show_map:
                 st.info("Enter a location above to display the interactive map")
             
-            # Sleep Impact Analysis & Unit Conversions
+            # Sleep Impact Analysis & Weather Forecast (outside of columns, full width)
             st.markdown("---")
-            st.subheader("😴 Sleep Impact Analysis & Weather Forecast | 🔄 Unit Conversions")
+            st.subheader("😴 Sleep Impact Analysis & Weather Forecast")
             
-            # Create two main columns for Sleep/Weather and Unit Conversions
-            col_sleep_weather, col_conversions = st.columns(2)
+            # Sleep Impact Analysis
+            sleep_analysis = calculate_sleep_impact(rucking_time, intensity_level, time_of_day)
             
-            # Sleep Impact Analysis & Weather Forecast in first column
-            with col_sleep_weather:
-                st.markdown("**😴 Sleep Impact Analysis & Weather Forecast**")
-                
-                # Sleep Impact Analysis sub-section
+            col_sleep, col_weather = st.columns(2)
+            
+            with col_sleep:
                 st.markdown("**Sleep Impact Analysis**")
-                sleep_analysis = calculate_sleep_impact(rucking_time, intensity_level, time_of_day)
-                
                 # Sleep quality score with color coding
                 score = sleep_analysis["score"]
                 if score >= 8.0:
@@ -1900,7 +1929,7 @@ def main():
                 for rec in sleep_analysis["recommendations"]:
                     st.write(f"• {rec}")
             
-                # Weather Forecast sub-section
+            with col_weather:
                 st.markdown("**Tomorrow's Weather Forecast**")
                 
                 # Use live weather data if available, otherwise demo data
@@ -1924,32 +1953,17 @@ def main():
                     st.info("📋 Using demo data - set location for live data")
                 
                 if weather:
-                    # Compact weather metrics in two sub-columns
-                    col_weather_sub1, col_weather_sub2 = st.columns(2)
-                    
-                    with col_weather_sub1:
-                        st.metric(
-                            label="Temperature",
-                            value=f"{weather.get('temperature', 'N/A')}°C",
-                            help="Expected temperature"
-                        )
-                        st.metric(
-                            label="Humidity",
-                            value=f"{weather.get('humidity', 'N/A')}%",
-                            help="Expected humidity"
-                        )
-                    
-                    with col_weather_sub2:
-                        st.metric(
-                            label="Wind Speed",
-                            value=f"{weather.get('wind_speed', 'N/A')} km/h",
-                            help="Expected wind speed"
-                        )
-                        st.metric(
-                            label="Conditions",
-                            value=f"{weather.get('conditions', 'Unknown')}",
-                            help="Weather conditions"
-                        )
+                    # Compact weather metrics
+                    st.metric(
+                        label="Temperature",
+                        value=f"{weather.get('temperature', 'N/A')}°C",
+                        help="Expected temperature"
+                    )
+                    st.metric(
+                        label="Conditions",
+                        value=f"{weather.get('conditions', 'Unknown')}",
+                        help="Weather conditions"
+                    )
                     
                     st.write("**Recommendation:**")
                     st.write(f"✅ {weather.get('recommendation', 'No recommendation available')}")
@@ -1972,43 +1986,6 @@ def main():
                             st.write("📊 Similar calorie burn expected")
                 else:
                     st.error("Unable to load weather data")
-            
-            # Unit Conversions in second column
-            with col_conversions:
-                st.markdown("**🔄 Unit Conversions**")
-                
-                if body_weight > 0:
-                    st.write(f"**Body Weight:**")
-                    st.write(f"{body_weight:.1f} kg = {kg_to_lbs(body_weight):.1f} lbs")
-                
-                if distance > 0:
-                    st.write(f"**Distance:**")
-                    st.write(f"{distance:.1f} km = {km_to_miles(distance):.1f} miles")
-                
-                if carried_weight > 0:
-                    st.write(f"**Carried Weight:**")
-                    st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
-                
-                # Additional conversion metrics
-                if rucking_speed > 0:
-                    st.write(f"**Speed:**")
-                    st.write(f"{rucking_speed:.1f} km/h = {km_to_miles(rucking_speed):.1f} mph")
-                
-                if rucking_time > 0 and distance > 0:
-                    pace_min_km = 60 / rucking_speed if rucking_speed > 0 else 0
-                    pace_min_mile = pace_min_km / 0.621371 if pace_min_km > 0 else 0
-                    st.write(f"**Pace:**")
-                    st.write(f"{pace_min_km:.1f} min/km = {pace_min_mile:.1f} min/mile")
-                
-                # Energy metrics conversions
-                if adjusted_calories > 0:
-                    calories_per_kg = adjusted_calories / body_weight
-                    st.write(f"**Energy Efficiency:**")
-                    st.write(f"{calories_per_kg:.1f} cal/kg")
-                    
-                    calories_per_km = adjusted_calories / distance
-                    st.write(f"**Energy per Distance:**")
-                    st.write(f"{calories_per_km:.0f} cal/km = {calories_per_km * 0.621371:.0f} cal/mile")
             
             # Data Source Information
             st.markdown("---")
