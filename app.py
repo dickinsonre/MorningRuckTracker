@@ -412,16 +412,21 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ru
         resting_calories = bmr_hourly * time_hours
         active_calories = total_calories - resting_calories
         
+        # Determine BMR method based on gender
+        bmr_method = "Mifflin-St Jeor" if gender in ["male", "female"] else "Harris-Benedict"
+        
         return {
             "total_calories": total_calories,
             "active_calories": max(0, active_calories),  # Ensure non-negative
             "resting_calories": resting_calories,
             "bmr_daily": bmr_daily,
             "bmr_hourly": bmr_hourly,
+            "bmr_method": bmr_method,
             "fitness_multiplier": fitness_multiplier,
             "fitness_description": fitness_desc,
             "terrain_multiplier": terrain_multiplier,
             "terrain_description": terrain_desc,
+            "difficulty_factors": difficulty_factors,
             "adjusted_met": adjusted_met,
             "weight_factor": weight_factor,
             "has_bmr": True
@@ -433,10 +438,12 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ru
             "resting_calories": 0,
             "bmr_daily": None,
             "bmr_hourly": None,
+            "bmr_method": None,
             "fitness_multiplier": fitness_multiplier,
             "fitness_description": fitness_desc,
             "terrain_multiplier": terrain_multiplier,
             "terrain_description": terrain_desc,
+            "difficulty_factors": difficulty_factors,
             "adjusted_met": adjusted_met,
             "weight_factor": weight_factor,
             "has_bmr": False
@@ -1576,7 +1583,8 @@ def main():
         if is_valid:
             calorie_data = calculate_calories_burned(
                 body_weight, distance, carried_weight, rucking_speed, rucking_time,
-                height=height, age=age, gender=gender, fitness_level=fitness_level, terrain_type=terrain_type
+                height=height, age=age, gender=gender, fitness_level=fitness_level, terrain_type=terrain_type,
+                elevation_gain=elevation_gain, trail_conditions=trail_conditions
             )
             
             base_calories = calorie_data["total_calories"]
@@ -1802,6 +1810,12 @@ def main():
                 
                 st.write(f"**Terrain Type:** {terrain_type.replace('_', ' ').title()}")
                 st.caption(calorie_data['terrain_description'])
+                
+                # Show difficulty breakdown if available
+                if 'difficulty_factors' in calorie_data and calorie_data['difficulty_factors']:
+                    st.markdown("**Enhanced Difficulty Factors:**")
+                    for factor in calorie_data['difficulty_factors']:
+                        st.caption(f"• {factor}")
             
             with col_terrain_analysis2:
                 # Combined factors display
