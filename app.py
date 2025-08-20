@@ -1252,7 +1252,9 @@ def main():
                 st.caption("🏙️ **Urban:** City streets (+10%)")
                 st.caption("🌲 **Trails:** Uneven paths (+25%)")
                 st.caption("🏖️ **Beach/Sand:** Soft surface (+40%)")
-        
+    
+    # Start of second column layout
+    with col2:
         # BMR and Fitness Level Section
         st.markdown("""
         <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
@@ -1896,8 +1898,9 @@ def main():
         
         else:
             st.error(f"❌ Input Error: {error_message}")
-    
-    with col2:
+        
+        # Unit conversions section within the second column
+        st.markdown("---")
         st.subheader("🔄 Unit Conversions")
         
         if body_weight > 0:
@@ -1912,7 +1915,7 @@ def main():
             st.write(f"**Carried Weight:**")
             st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
     
-    # Information section
+    # Information section - outside the columns
     st.markdown("---")
     st.subheader("ℹ️ About This Calculator")
     
