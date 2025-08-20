@@ -343,7 +343,8 @@ def get_fitness_multiplier(fitness_level):
     return fitness_multipliers.get(fitness_level, (1.0, "Standard energy efficiency"))
 
 def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, rucking_speed_kmh, time_hours,
-                            height=None, age=None, gender=None, fitness_level="intermediate", terrain_type="flat"):
+                            height=None, age=None, gender=None, fitness_level="intermediate", terrain_type="flat",
+                            elevation_gain=None, trail_conditions=None):
     """
     Calculate calories burned during rucking using advanced metabolic equations with BMR and fitness considerations.
     
@@ -389,8 +390,14 @@ def calculate_calories_burned(body_weight_kg, distance_km, carried_weight_kg, ru
     # Fitness level adjustment
     fitness_multiplier, fitness_desc = get_fitness_multiplier(fitness_level)
     
-    # Terrain difficulty adjustment
-    terrain_multiplier, terrain_desc, _ = get_terrain_difficulty(terrain_type)
+    # Terrain difficulty adjustment with enhanced hills and trails support
+    terrain_result = get_terrain_difficulty(terrain_type, elevation_gain, trail_conditions)
+    if len(terrain_result) == 4:
+        terrain_multiplier, terrain_desc, _, difficulty_factors = terrain_result
+    else:
+        # Fallback for backward compatibility
+        terrain_multiplier, terrain_desc, _ = terrain_result
+        difficulty_factors = []
     
     # Adjusted MET value accounting for weight, terrain conditions, terrain difficulty, and fitness level
     adjusted_met = base_met * weight_factor * terrain_factor * terrain_multiplier * fitness_multiplier
@@ -770,27 +777,87 @@ def get_weather_recommendation(temp, humidity, conditions):
     
     return " • ".join(recommendations)
 
-def get_terrain_difficulty(terrain_type):
+def get_terrain_difficulty(terrain_type, elevation_gain=None, trail_conditions=None):
     """
-    Get terrain difficulty multiplier and description.
+    Get enhanced terrain difficulty multiplier with hills and trails adjustments.
     
     Args:
-        terrain_type (str): Type of terrain
+        terrain_type (str): Base terrain type
+        elevation_gain (float, optional): Elevation gain in meters per km
+        trail_conditions (str, optional): Trail condition details
     
     Returns:
-        tuple: (multiplier, description, color)
+        tuple: (multiplier, description, color, detailed_breakdown)
     """
-    terrain_data = {
-        "flat": (1.0, "Flat terrain - standard energy expenditure", "#90EE90"),
-        "rolling_hills": (1.15, "Rolling hills - 15% more energy required", "#FFA500"),
-        "hilly": (1.3, "Hilly terrain - 30% more energy required", "#FF6347"),
-        "mountainous": (1.5, "Mountainous - 50% more energy required", "#8B0000"),
-        "urban": (1.05, "Urban environment - slight increase due to stops/starts", "#87CEEB"),
-        "trails": (1.2, "Trail/off-road - 20% more energy required", "#8FBC8F"),
-        "beach_sand": (1.4, "Beach/sand - 40% more energy required", "#F4A460")
+    # Base terrain multipliers
+    base_terrain_data = {
+        "flat": (1.0, "Flat terrain", "#90EE90"),
+        "rolling_hills": (1.15, "Rolling hills", "#FFA500"),
+        "hilly": (1.3, "Hilly terrain", "#FF6347"),
+        "mountainous": (1.5, "Mountainous", "#8B0000"),
+        "urban": (1.05, "Urban environment", "#87CEEB"),
+        "trails": (1.2, "Trail paths", "#8FBC8F"),
+        "beach_sand": (1.4, "Beach/Sand", "#F4A460")
     }
     
-    return terrain_data.get(terrain_type, (1.0, "Unknown terrain", "#808080"))
+    base_multiplier, base_desc, color = base_terrain_data.get(terrain_type, (1.0, "Unknown terrain", "#808080"))
+    
+    # Enhanced difficulty calculations
+    total_multiplier = base_multiplier
+    difficulty_factors = []
+    
+    # Elevation-based adjustments
+    if elevation_gain is not None and elevation_gain > 0:
+        # Progressive elevation difficulty: +2% per 10m elevation gain per km
+        elevation_factor = 1.0 + (elevation_gain / 10) * 0.02
+        total_multiplier *= elevation_factor
+        difficulty_factors.append(f"Elevation: +{((elevation_factor-1)*100):.0f}% ({elevation_gain}m/km)")
+    
+    # Trail condition adjustments
+    if trail_conditions and terrain_type == "trails":
+        trail_adjustments = {
+            "technical": 1.3,    # Rocky, root-covered, requires constant attention
+            "muddy": 1.2,        # Wet, slippery conditions
+            "overgrown": 1.15,   # Dense vegetation, limited visibility
+            "well_maintained": 1.0,  # Clear, well-marked trails
+            "switchbacks": 1.25,     # Steep switchback trails
+            "creek_crossings": 1.2   # Multiple water crossings
+        }
+        
+        if trail_conditions in trail_adjustments:
+            trail_factor = trail_adjustments[trail_conditions]
+            total_multiplier *= trail_factor
+            difficulty_factors.append(f"Trail: +{((trail_factor-1)*100):.0f}% ({trail_conditions.replace('_', ' ')})")
+    
+    # Hills-specific adjustments for rolling_hills and hilly terrain
+    if terrain_type in ["rolling_hills", "hilly"]:
+        # Add gradient-specific multipliers
+        if elevation_gain is not None:
+            if terrain_type == "rolling_hills" and elevation_gain > 30:
+                # Steeper than typical rolling hills
+                steep_factor = 1.1
+                total_multiplier *= steep_factor
+                difficulty_factors.append(f"Steep hills: +{((steep_factor-1)*100):.0f}%")
+            elif terrain_type == "hilly" and elevation_gain > 80:
+                # Very steep hilly terrain
+                very_steep_factor = 1.15
+                total_multiplier *= very_steep_factor
+                difficulty_factors.append(f"Very steep: +{((very_steep_factor-1)*100):.0f}%")
+    
+    # Generate detailed description
+    if difficulty_factors:
+        detailed_desc = f"{base_desc}: {', '.join(difficulty_factors)}"
+    else:
+        detailed_desc = f"{base_desc}: Standard difficulty"
+    
+    # Calculate total percentage increase
+    total_increase = (total_multiplier - 1.0) * 100
+    if total_increase > 0:
+        final_desc = f"{detailed_desc} (Total: +{total_increase:.0f}%)"
+    else:
+        final_desc = f"{detailed_desc} (Standard calorie burn)"
+    
+    return total_multiplier, final_desc, color, difficulty_factors
 
 def create_interactive_map(location_name, lat=None, lon=None):
     """
@@ -1222,14 +1289,51 @@ def main():
                 help="Select the type of terrain for your rucking route"
             )
             
-            # Show terrain impact
-            terrain_multiplier, terrain_desc, terrain_color = get_terrain_difficulty(terrain_type)
+            # Enhanced terrain difficulty inputs
+            elevation_gain = None
+            trail_conditions = None
+            
+            # Elevation gain input for hilly terrain
+            if terrain_type in ["rolling_hills", "hilly", "mountainous"]:
+                elevation_gain = st.number_input(
+                    "Elevation Gain (m/km)",
+                    min_value=0.0,
+                    max_value=200.0,
+                    value=20.0 if terrain_type == "rolling_hills" else 50.0 if terrain_type == "hilly" else 100.0,
+                    step=5.0,
+                    help="Average elevation gain per kilometer - affects calorie burn significantly"
+                )
+            
+            # Trail conditions for trail terrain
+            if terrain_type == "trails":
+                trail_conditions = st.selectbox(
+                    "Trail Conditions",
+                    options=["well_maintained", "technical", "muddy", "overgrown", "switchbacks", "creek_crossings"],
+                    index=0,
+                    help="Specific trail conditions that affect difficulty"
+                )
+            
+            # Show enhanced terrain impact
+            terrain_result = get_terrain_difficulty(terrain_type, elevation_gain, trail_conditions)
+            if len(terrain_result) == 4:
+                terrain_multiplier, terrain_desc, terrain_color, difficulty_factors = terrain_result
+            else:
+                terrain_multiplier, terrain_desc, terrain_color = terrain_result
+                difficulty_factors = []
+                
             terrain_impact = (terrain_multiplier - 1.0) * 100
             if terrain_impact > 0:
-                st.info(f"⛰️ **{terrain_type.replace('_', ' ').title()}:** +{terrain_impact:.0f}% more calories")
+                st.success(f"⛰️ **{terrain_type.replace('_', ' ').title()}:** +{terrain_impact:.0f}% more calories")
             else:
                 st.info(f"🏞️ **{terrain_type.replace('_', ' ').title()}:** Standard calorie burn")
-            st.caption(terrain_desc)
+            
+            # Show difficulty breakdown if available
+            if difficulty_factors:
+                st.markdown("**Difficulty Breakdown:**")
+                for factor in difficulty_factors:
+                    st.caption(f"• {factor}")
+            else:
+                st.caption(terrain_desc)
         
         with col_terrain2:
             show_map = st.checkbox(
@@ -1241,17 +1345,30 @@ def main():
             if show_map:
                 st.info("🗺️ Map will appear below with terrain layers and distance circles")
             
-            st.markdown("**Quick Terrain Guide:**")
-            col_guide1, col_guide2 = st.columns(2)
-            with col_guide1:
-                st.caption("🏞️ **Flat:** Roads, tracks (+0%)")
-                st.caption("🌊 **Rolling Hills:** Gentle slopes (+15%)")  
-                st.caption("⛰️ **Hilly:** Steep inclines (+30%)")
-                st.caption("🏔️ **Mountainous:** Very steep (+50%)")
-            with col_guide2:
-                st.caption("🏙️ **Urban:** City streets (+10%)")
-                st.caption("🌲 **Trails:** Uneven paths (+25%)")
-                st.caption("🏖️ **Beach/Sand:** Soft surface (+40%)")
+            st.markdown("**Enhanced Terrain Features:**")
+            if terrain_type in ["rolling_hills", "hilly", "mountainous"]:
+                st.info("📈 **Elevation tracking enabled** - Specify elevation gain for precise calorie calculations")
+            elif terrain_type == "trails":
+                st.info("🌲 **Trail conditions enabled** - Choose specific trail difficulty factors")
+            else:
+                st.info("🗺️ **Standard terrain** - Base difficulty multiplier applied")
+            
+            with st.expander("📋 Terrain Guide"):
+                st.markdown("""
+                **Base Terrain Types:**
+                • **Flat:** Roads, tracks, paved paths
+                • **Rolling Hills:** Gentle slopes, moderate inclines  
+                • **Hilly:** Steep inclines, significant elevation changes
+                • **Mountainous:** Very steep climbs, mountain trails
+                • **Urban:** City streets, stops/starts, traffic
+                • **Trails:** Forest paths, uneven surfaces
+                • **Beach/Sand:** Soft, unstable surfaces
+                
+                **Enhanced Features:**
+                • **Elevation Gain:** +2% per 10m elevation/km
+                • **Trail Conditions:** Technical, muddy, overgrown, etc.
+                • **Hills Analysis:** Extra difficulty for steep gradients
+                """)
     
     # Start of second column layout
     with col2:
