@@ -1702,13 +1702,16 @@ def main():
             
             # Advanced Features Section
             st.markdown("---")
-            st.subheader("💗 Heart Rate Zones & Metabolic Analysis")
+            st.subheader("💗 Heart Rate Zones & Metabolic Analysis | 🗺️ Terrain Analysis")
             
-            # Create two main columns for Heart Rate and BMR
-            col_hr, col_bmr = st.columns(2)
+            # Create two main columns: col1 for Heart Rate Zones & Metabolic Analysis, col2 for Terrain Analysis
+            col1_hr_metabolic, col2_terrain = st.columns(2)
             
-            # Heart Rate Zones in first column
-            with col_hr:
+            # Column 1: Heart Rate Zones & Metabolic Analysis
+            with col1_hr_metabolic:
+                st.markdown("**💗 Heart Rate Zones & Metabolic Analysis**")
+                
+                # Heart Rate Zones sub-section
                 st.markdown("**Heart Rate Zones**")
                 heart_rate_zones, max_hr = calculate_heart_rate_zones(age)
                 st.write(f"**Maximum HR:** {max_hr} bpm (age {age})")
@@ -1722,13 +1725,12 @@ def main():
                     st.caption(f"❤️ {zone_data['range']} | {zone_data['description']}")
                 
                 st.info("🎯 **Zone 2 is ideal for rucking** - builds aerobic base and burns fat efficiently!")
-            
-            # BMR Analysis in second column
-            with col_bmr:
+                
+                # Metabolic Analysis sub-section
                 st.markdown("**Metabolic Analysis**")
                 
                 if calorie_data["has_bmr"]:
-                    # Display BMR metrics in a compact two-column format
+                    # Display BMR metrics in a compact format
                     col_bmr_sub1, col_bmr_sub2 = st.columns(2)
                     
                     with col_bmr_sub1:
@@ -1768,13 +1770,8 @@ def main():
                         value=f"{calorie_data['total_calories']:.0f} cal",
                         help="Calories from rucking activity"
                     )
-                    st.metric(
-                        label="Efficiency Factor",
-                        value=f"{calorie_data['efficiency']:.1f}x",
-                        help="Fitness-adjusted efficiency multiplier"
-                    )
                     
-                    # Fitness Level Impact within the second sub-column
+                    # Fitness Level Impact
                     st.write("**Fitness Level Impact:**")
                     fitness_effect = (calorie_data['fitness_multiplier'] - 1.0) * 100
                     if fitness_effect > 0:
@@ -1785,15 +1782,12 @@ def main():
                         st.caption("📊 Standard efficiency")
                     
                     st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
-
             
-            # Terrain Analysis Display
-            st.markdown("---")
-            st.subheader("🗺️ Terrain Analysis")
-            
-            col_terrain_analysis1, col_terrain_analysis2 = st.columns(2)
-            
-            with col_terrain_analysis1:
+            # Column 2: Terrain Analysis
+            with col2_terrain:
+                st.markdown("**🗺️ Terrain Analysis**")
+                
+                # Terrain Impact
                 terrain_effect = (calorie_data['terrain_multiplier'] - 1.0) * 100
                 if terrain_effect > 0:
                     st.metric(
@@ -1816,8 +1810,7 @@ def main():
                     st.markdown("**Enhanced Difficulty Factors:**")
                     for factor in calorie_data['difficulty_factors']:
                         st.caption(f"• {factor}")
-            
-            with col_terrain_analysis2:
+                
                 # Combined factors display
                 total_multiplier = calorie_data['weight_factor'] * calorie_data['terrain_multiplier'] * calorie_data['fitness_multiplier']
                 total_effect = (total_multiplier - 1.0) * 100
