@@ -1705,32 +1705,34 @@ def main():
                         help="Minutes per kilometer"
                     )
             
-            # Column 2: Analysis Sections
+            # Column 2: Create two-column layout for Heart Rate/Metabolic and Terrain Analysis
             with col_analysis:
-                st.markdown("**💗 Heart Rate Zones & Metabolic Analysis**")
-                # Heart Rate Zones sub-section
-                st.markdown("**Heart Rate Zones**")
-                heart_rate_zones, max_hr = calculate_heart_rate_zones(age)
-                st.write(f"**Maximum HR:** {max_hr} bpm (age {age})")
+                st.markdown("**💗 Heart Rate Zones & Metabolic Analysis | 🗺️ Terrain Analysis**")
                 
-                # Display zones in a compact format
-                for zone_name, zone_data in heart_rate_zones.items():
-                    if "Zone 2" in zone_name:
-                        st.success(f"**{zone_name}** 🎯")  # Highlight Zone 2 for rucking
-                    else:
-                        st.info(f"**{zone_name}**")
-                    st.caption(f"❤️ {zone_data['range']} | {zone_data['description']}")
+                # Create two sub-columns within the analysis column
+                col_hr_metabolic, col_terrain = st.columns(2)
                 
-                st.info("🎯 **Zone 2 is ideal for rucking** - builds aerobic base and burns fat efficiently!")
-                
-                # Metabolic Analysis sub-section
-                st.markdown("**Metabolic Analysis**")
-                
-                if calorie_data["has_bmr"]:
-                    # Display BMR metrics in a compact format
-                    col_bmr_sub1, col_bmr_sub2 = st.columns(2)
+                # Heart Rate Zones & Metabolic Analysis in left sub-column
+                with col_hr_metabolic:
+                    st.markdown("**Heart Rate Zones**")
+                    heart_rate_zones, max_hr = calculate_heart_rate_zones(age)
+                    st.write(f"**Maximum HR:** {max_hr} bpm (age {age})")
                     
-                    with col_bmr_sub1:
+                    # Display zones in a compact format
+                    for zone_name, zone_data in heart_rate_zones.items():
+                        if "Zone 2" in zone_name:
+                            st.success(f"**{zone_name}** 🎯")  # Highlight Zone 2 for rucking
+                        else:
+                            st.info(f"**{zone_name}**")
+                        st.caption(f"❤️ {zone_data['range']} | {zone_data['description']}")
+                    
+                    st.info("🎯 **Zone 2 is ideal for rucking** - builds aerobic base and burns fat efficiently!")
+                    
+                    # Metabolic Analysis sub-section
+                    st.markdown("**Metabolic Analysis**")
+                    
+                    if calorie_data["has_bmr"]:
+                        # Display BMR metrics compactly
                         st.metric(
                             label="Daily BMR",
                             value=f"{calorie_data['bmr_daily']:.0f} cal",
@@ -1741,124 +1743,114 @@ def main():
                             value=f"{calorie_data['active_calories']:.0f} cal",
                             help="Calories from exercise above resting rate"
                         )
-                    
-                    with col_bmr_sub2:
-                        st.metric(
-                            label="BMR per Hour",
-                            value=f"{calorie_data['bmr_hourly']:.1f} cal/h",
-                            help="Calories burned at rest per hour"
-                        )
-                        st.metric(
-                            label="Total Energy",
-                            value=f"{calorie_data['total_calories']:.0f} cal",
-                            help="Total calories including BMR and activity"
-                        )
-                    
-                    # BMR breakdown info
-                    st.caption(f"**BMR Method**: {calorie_data['bmr_method']} formula")
-                    st.caption(f"**Based on**: {height}cm, {body_weight}kg, age {age}, {gender}")
-                    
-                else:
-                    st.info("💡 **Enable BMR Analysis**: Enter height and gender in the Personal Fitness Profile section for detailed metabolic analysis")
-                    
-                    # Show simplified metrics
-                    st.metric(
-                        label="Exercise Calories",
-                        value=f"{calorie_data['total_calories']:.0f} cal",
-                        help="Calories from rucking activity"
-                    )
-                    
-                    # Fitness Level Impact
-                    st.write("**Fitness Level Impact:**")
-                    fitness_effect = (calorie_data['fitness_multiplier'] - 1.0) * 100
-                    if fitness_effect > 0:
-                        st.caption(f"🔥 +{fitness_effect:.0f}% calories (Lower efficiency)")
-                    elif fitness_effect < 0:
-                        st.caption(f"⚡ {fitness_effect:.0f}% calories (Higher efficiency)")
+                        
+                        # BMR breakdown info
+                        st.caption(f"**BMR Method**: {calorie_data['bmr_method']} formula")
+                        st.caption(f"**Based on**: {height}cm, {body_weight}kg, age {age}, {gender}")
+                        
                     else:
-                        st.caption("📊 Standard efficiency")
+                        st.info("💡 **Enable BMR Analysis**: Enter height and gender in the Personal Fitness Profile section for detailed metabolic analysis")
+                        
+                        # Show simplified metrics
+                        st.metric(
+                            label="Exercise Calories",
+                            value=f"{calorie_data['total_calories']:.0f} cal",
+                            help="Calories from rucking activity"
+                        )
+                        
+                        # Fitness Level Impact
+                        st.write("**Fitness Level Impact:**")
+                        fitness_effect = (calorie_data['fitness_multiplier'] - 1.0) * 100
+                        if fitness_effect > 0:
+                            st.caption(f"🔥 +{fitness_effect:.0f}% calories (Lower efficiency)")
+                        elif fitness_effect < 0:
+                            st.caption(f"⚡ {fitness_effect:.0f}% calories (Higher efficiency)")
+                        else:
+                            st.caption("📊 Standard efficiency")
+                        
+                        st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
+                
+                # Terrain Analysis in right sub-column
+                with col_terrain:
+                    st.markdown("**🗺️ Terrain Analysis**")
                     
-                    st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
-                
-                # Terrain Analysis section
-                st.markdown("**🗺️ Terrain Analysis**")
-                
-                # Terrain Impact
-                terrain_effect = (calorie_data['terrain_multiplier'] - 1.0) * 100
-                if terrain_effect > 0:
+                    # Terrain Impact
+                    terrain_effect = (calorie_data['terrain_multiplier'] - 1.0) * 100
+                    if terrain_effect > 0:
+                        st.metric(
+                            label="Terrain Impact",
+                            value=f"+{terrain_effect:.0f}%",
+                            help="Additional calories due to terrain difficulty"
+                        )
+                    else:
+                        st.metric(
+                            label="Terrain Impact", 
+                            value="Standard",
+                            help="No additional difficulty from terrain"
+                        )
+                    
+                    st.write(f"**Terrain Type:** {terrain_type.replace('_', ' ').title()}")
+                    st.caption(calorie_data['terrain_description'])
+                    
+                    # Show difficulty breakdown if available
+                    if 'difficulty_factors' in calorie_data and calorie_data['difficulty_factors']:
+                        st.markdown("**Enhanced Difficulty Factors:**")
+                        for factor in calorie_data['difficulty_factors']:
+                            st.caption(f"• {factor}")
+                    
+                    # Combined factors display
+                    total_multiplier = calorie_data['weight_factor'] * calorie_data['terrain_multiplier'] * calorie_data['fitness_multiplier']
+                    total_effect = (total_multiplier - 1.0) * 100
+                    
                     st.metric(
-                        label="Terrain Impact",
-                        value=f"+{terrain_effect:.0f}%",
-                        help="Additional calories due to terrain difficulty"
+                        label="Total Difficulty",
+                        value=f"{total_multiplier:.2f}x",
+                        delta=f"{total_effect:+.0f}%",
+                        help="Combined effect of weight, terrain, and fitness level"
                     )
-                else:
-                    st.metric(
-                        label="Terrain Impact", 
-                        value="Standard",
-                        help="No additional difficulty from terrain"
-                    )
+                    
+                    st.write("**Factor Breakdown:**")
+                    st.write(f"• Weight: {calorie_data['weight_factor']:.2f}x")
+                    st.write(f"• Terrain: {calorie_data['terrain_multiplier']:.2f}x") 
+                    st.write(f"• Fitness: {calorie_data['fitness_multiplier']:.2f}x")
                 
-                st.write(f"**Terrain Type:** {terrain_type.replace('_', ' ').title()}")
-                st.caption(calorie_data['terrain_description'])
-                
-                # Show difficulty breakdown if available
-                if 'difficulty_factors' in calorie_data and calorie_data['difficulty_factors']:
-                    st.markdown("**Enhanced Difficulty Factors:**")
-                    for factor in calorie_data['difficulty_factors']:
-                        st.caption(f"• {factor}")
-                
-                # Combined factors display
-                total_multiplier = calorie_data['weight_factor'] * calorie_data['terrain_multiplier'] * calorie_data['fitness_multiplier']
-                total_effect = (total_multiplier - 1.0) * 100
-                
-                st.metric(
-                    label="Total Difficulty",
-                    value=f"{total_multiplier:.2f}x",
-                    delta=f"{total_effect:+.0f}%",
-                    help="Combined effect of weight, terrain, and fitness level"
-                )
-                
-                st.write("**Factor Breakdown:**")
-                st.write(f"• Weight: {calorie_data['weight_factor']:.2f}x")
-                st.write(f"• Terrain: {calorie_data['terrain_multiplier']:.2f}x") 
-                st.write(f"• Fitness: {calorie_data['fitness_multiplier']:.2f}x")
-                
-                # Unit Conversions section
+                # Unit Conversions section (spans full width of analysis column)
                 st.markdown("---")
                 st.markdown("**🔄 Unit Conversions**")
                 
-                if body_weight > 0:
-                    st.write(f"**Body Weight:**")
-                    st.write(f"{body_weight:.1f} kg = {kg_to_lbs(body_weight):.1f} lbs")
+                # Create two sub-columns for unit conversions
+                col_conv1, col_conv2 = st.columns(2)
                 
-                if distance > 0:
-                    st.write(f"**Distance:**")
-                    st.write(f"{distance:.1f} km = {km_to_miles(distance):.1f} miles")
-                
-                if carried_weight > 0:
-                    st.write(f"**Carried Weight:**")
-                    st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
-                
-                # Additional conversion metrics
-                if rucking_speed > 0:
-                    st.write(f"**Speed:**")
-                    st.write(f"{rucking_speed:.1f} km/h = {km_to_miles(rucking_speed):.1f} mph")
-                
-                if rucking_time > 0 and distance > 0:
-                    pace_min_km = 60 / rucking_speed if rucking_speed > 0 else 0
-                    pace_min_mile = pace_min_km / 0.621371 if pace_min_km > 0 else 0
-                    st.write(f"**Pace:**")
-                    st.write(f"{pace_min_km:.1f} min/km = {pace_min_mile:.1f} min/mile")
-                
-                # Energy metrics conversions
-                if adjusted_calories > 0:
-                    calories_per_kg = adjusted_calories / body_weight
-                    st.write(f"**Energy Efficiency:**")
-                    st.write(f"{calories_per_kg:.1f} cal/kg")
+                with col_conv1:
+                    if body_weight > 0:
+                        st.write(f"**Body Weight:**")
+                        st.write(f"{body_weight:.1f} kg = {kg_to_lbs(body_weight):.1f} lbs")
                     
-                    calories_per_km = adjusted_calories / distance
-                    st.write(f"**Energy per Distance:**")
-                    st.write(f"{calories_per_km:.0f} cal/km = {calories_per_km * 0.621371:.0f} cal/mile")
+                    if distance > 0:
+                        st.write(f"**Distance:**")
+                        st.write(f"{distance:.1f} km = {km_to_miles(distance):.1f} miles")
+                    
+                    if carried_weight > 0:
+                        st.write(f"**Carried Weight:**")
+                        st.write(f"{carried_weight:.1f} kg = {kg_to_lbs(carried_weight):.1f} lbs")
+                
+                with col_conv2:
+                    # Additional conversion metrics
+                    if rucking_speed > 0:
+                        st.write(f"**Speed:**")
+                        st.write(f"{rucking_speed:.1f} km/h = {km_to_miles(rucking_speed):.1f} mph")
+                    
+                    if rucking_time > 0 and distance > 0:
+                        pace_min_km = 60 / rucking_speed if rucking_speed > 0 else 0
+                        pace_min_mile = pace_min_km / 0.621371 if pace_min_km > 0 else 0
+                        st.write(f"**Pace:**")
+                        st.write(f"{pace_min_km:.1f} min/km = {pace_min_mile:.1f} min/mile")
+                    
+                    # Energy metrics conversions
+                    if adjusted_calories > 0:
+                        calories_per_kg = adjusted_calories / body_weight
+                        st.write(f"**Energy Efficiency:**")
+                        st.write(f"{calories_per_kg:.1f} cal/kg")
             
             # Interactive Map Display (outside of columns, full width)
             if show_map and location_input:
