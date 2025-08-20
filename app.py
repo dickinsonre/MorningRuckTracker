@@ -1577,100 +1577,90 @@ def main():
             
             # Advanced Features Section
             st.markdown("---")
-            st.subheader("💗 Heart Rate Zones")
+            st.subheader("💗 Heart Rate Zones & Metabolic Analysis")
             
-            heart_rate_zones, max_hr = calculate_heart_rate_zones(age)
+            # Create two main columns for Heart Rate and BMR
+            col_hr, col_bmr = st.columns(2)
             
-            st.write(f"**Maximum Heart Rate:** {max_hr} bpm (based on age {age})")
-            
-            # Display heart rate zones in columns
-            zone_cols = st.columns(2)
-            zone_items = list(heart_rate_zones.items())
-            
-            for i, (zone_name, zone_data) in enumerate(zone_items):
-                col_idx = i % 2
-                with zone_cols[col_idx]:
-                    # Color code based on zone
+            # Heart Rate Zones in first column
+            with col_hr:
+                st.markdown("**Heart Rate Zones**")
+                heart_rate_zones, max_hr = calculate_heart_rate_zones(age)
+                st.write(f"**Maximum HR:** {max_hr} bpm (age {age})")
+                
+                # Display zones in a compact format
+                for zone_name, zone_data in heart_rate_zones.items():
                     if "Zone 2" in zone_name:
                         st.success(f"**{zone_name}** 🎯")  # Highlight Zone 2 for rucking
                     else:
                         st.info(f"**{zone_name}**")
-                    st.write(f"❤️ {zone_data['range']}")
-                    st.write(f"📋 {zone_data['description']}")
-                    st.write(f"⚡ {zone_data['intensity']}")
-            
-            st.info("🎯 **Zone 2 is ideal for rucking** - builds aerobic base and burns fat efficiently!")
-            
-            # BMR and Fitness Analysis
-            st.markdown("---")
-            st.subheader("⚡ Metabolic Analysis")
-            
-            if calorie_data["has_bmr"]:
-                col_bmr1, col_bmr2, col_bmr3 = st.columns(3)
+                    st.caption(f"❤️ {zone_data['range']} | {zone_data['description']}")
                 
-                with col_bmr1:
-                    st.metric(
-                        label="Daily BMR",
-                        value=f"{calorie_data['bmr_daily']:.0f} cal",
-                        help="Your daily basal metabolic rate"
-                    )
-                    st.metric(
-                        label="BMR per Hour",
-                        value=f"{calorie_data['bmr_hourly']:.1f} cal/h",
-                        help="Calories burned at rest per hour"
-                    )
+                st.info("🎯 **Zone 2 is ideal for rucking** - builds aerobic base and burns fat efficiently!")
+            
+            # BMR Analysis in second column
+            with col_bmr:
+                st.markdown("**Metabolic Analysis**")
                 
-                with col_bmr2:
+                if calorie_data["has_bmr"]:
+                    # Display BMR metrics in a compact two-column format
+                    col_bmr_sub1, col_bmr_sub2 = st.columns(2)
+                    
+                    with col_bmr_sub1:
+                        st.metric(
+                            label="Daily BMR",
+                            value=f"{calorie_data['bmr_daily']:.0f} cal",
+                            help="Your daily basal metabolic rate"
+                        )
+                        st.metric(
+                            label="Active Calories",
+                            value=f"{calorie_data['active_calories']:.0f} cal",
+                            help="Calories from exercise above resting rate"
+                        )
+                    
+                    with col_bmr_sub2:
+                        st.metric(
+                            label="BMR per Hour",
+                            value=f"{calorie_data['bmr_hourly']:.1f} cal/h",
+                            help="Calories burned at rest per hour"
+                        )
+                        st.metric(
+                            label="Total Energy",
+                            value=f"{calorie_data['total_calories']:.0f} cal",
+                            help="Total calories including BMR and activity"
+                        )
+                    
+                    # BMR breakdown info
+                    st.caption(f"**BMR Method**: {calorie_data['bmr_method']} formula")
+                    st.caption(f"**Based on**: {height}cm, {body_weight}kg, age {age}, {gender}")
+                    
+                else:
+                    st.info("💡 **Enable BMR Analysis**: Enter height and gender in the Personal Fitness Profile section for detailed metabolic analysis")
+                    
+                    # Show simplified metrics
                     st.metric(
-                        label="Active Calories",
-                        value=f"{calorie_data['active_calories']:.0f} cal",
-                        help="Calories from exercise above resting rate"
+                        label="Exercise Calories",
+                        value=f"{calorie_data['total_calories']:.0f} cal",
+                        help="Calories from rucking activity"
                     )
                     st.metric(
-                        label="Resting Calories",
-                        value=f"{calorie_data['resting_calories']:.0f} cal",
-                        help="BMR calories during exercise time"
+                        label="Efficiency Factor",
+                        value=f"{calorie_data['efficiency']:.1f}x",
+                        help="Fitness-adjusted efficiency multiplier"
                     )
-                
-                with col_bmr3:
+                    
+                    # Fitness Level Impact within the second sub-column
                     st.write("**Fitness Level Impact:**")
                     fitness_effect = (calorie_data['fitness_multiplier'] - 1.0) * 100
                     if fitness_effect > 0:
-                        st.write(f"🔥 +{fitness_effect:.0f}% calories")
-                        st.write("(Lower efficiency)")
+                        st.caption(f"🔥 +{fitness_effect:.0f}% calories (Lower efficiency)")
                     elif fitness_effect < 0:
-                        st.write(f"⚡ {fitness_effect:.0f}% calories")
-                        st.write("(Higher efficiency)")
+                        st.caption(f"⚡ {fitness_effect:.0f}% calories (Higher efficiency)")
                     else:
-                        st.write("📊 Standard efficiency")
+                        st.caption("📊 Standard efficiency")
                     
                     st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
-                
-                # BMR breakdown visualization
-                st.write("**Calorie Breakdown:**")
-                active_percentage = (calorie_data['active_calories'] / base_calories) * 100
-                resting_percentage = (calorie_data['resting_calories'] / base_calories) * 100
-                
-                st.write(f"🔥 Active Exercise: {active_percentage:.1f}% ({calorie_data['active_calories']:.0f} cal)")
-                st.write(f"😴 Resting Metabolism: {resting_percentage:.1f}% ({calorie_data['resting_calories']:.0f} cal)")
-                
-            else:
-                col_fitness1, col_fitness2 = st.columns(2)
-                
-                with col_fitness1:
-                    st.info("💡 **Add your height and age above** to see detailed BMR analysis and calorie breakdown.")
-                
-                with col_fitness2:
-                    st.write("**Current Fitness Impact:**")
-                    fitness_effect = (calorie_data['fitness_multiplier'] - 1.0) * 100
-                    if fitness_effect > 0:
-                        st.write(f"🔥 +{fitness_effect:.0f}% calories due to lower efficiency")
-                    elif fitness_effect < 0:
-                        st.write(f"⚡ {fitness_effect:.0f}% calories due to higher efficiency")
-                    else:
-                        st.write("📊 Standard calorie burn rate")
-                    
-                    st.caption(f"**{fitness_level.title()}:** {calorie_data['fitness_description']}")
+
             
             # Terrain Analysis Display
             st.markdown("---")
@@ -1752,13 +1742,16 @@ def main():
             
             # Sleep Impact Analysis
             st.markdown("---")
-            st.subheader("😴 Sleep Impact Analysis")
+            st.subheader("😴 Sleep Impact Analysis & Weather Forecast")
             
-            sleep_analysis = calculate_sleep_impact(rucking_time, intensity_level, time_of_day)
+            # Create two main columns for Sleep and Weather Forecast
+            col_sleep_main, col_weather_main = st.columns(2)
             
-            col_sleep1, col_sleep2 = st.columns([1, 1])
-            
-            with col_sleep1:
+            # Sleep Impact Analysis in first column
+            with col_sleep_main:
+                st.markdown("**Sleep Impact Analysis**")
+                sleep_analysis = calculate_sleep_impact(rucking_time, intensity_level, time_of_day)
+                
                 # Sleep quality score with color coding
                 score = sleep_analysis["score"]
                 if score >= 8.0:
@@ -1775,70 +1768,63 @@ def main():
                 st.write("**Contributing Factors:**")
                 for factor, value in sleep_analysis["factors"].items():
                     st.write(f"• {factor.capitalize()}: {value}")
-            
-            with col_sleep2:
+                
                 st.write("**Sleep Recommendations:**")
                 for rec in sleep_analysis["recommendations"]:
                     st.write(f"• {rec}")
             
-            # Weather Forecast
-            st.markdown("---")
-            st.subheader("🌤️ Tomorrow's Weather Forecast")
-            
-            # Use live weather data if available, otherwise demo data
-            if live_weather_data:
-                weather = live_weather_data
-            else:
-                weather = get_weather_forecast()
-            
-            # Show data source with timestamp
-            if weather and weather.get("source") == "openweathermap":
-                from datetime import datetime
-                current_time = datetime.now().strftime("%H:%M")
-                st.success(f"🌐 **LIVE WEATHER DATA** for {weather.get('location_name', 'your location')} (Updated: {current_time})")
+            # Weather Forecast in second column
+            with col_weather_main:
+                st.markdown("**Tomorrow's Weather Forecast**")
                 
-                # Show current conditions prominently
-                if weather.get("current"):
-                    current = weather["current"]
-                    st.markdown(f"""
-                    **🌤️ Current Conditions:**
-                    - **Now:** {current.get('temperature', 'N/A'):.1f}°C ({current.get('conditions', 'Unknown')})
-                    - **Feels Like:** {current.get('temperature', 0) + 7:.1f}°C with {current.get('humidity', 'N/A')}% humidity
-                    - **Wind:** {current.get('wind_speed', 'N/A'):.1f} km/h
-                    """)
-            else:
-                st.info("📋 Using demonstration weather data - set location above for live data")
-            
-            if weather:
-                col_weather1, col_weather2, col_weather3 = st.columns(3)
+                # Use live weather data if available, otherwise demo data
+                if live_weather_data:
+                    weather = live_weather_data
+                else:
+                    weather = get_weather_forecast()
                 
-                with col_weather1:
-                    st.metric(
-                        label="Temperature",
-                        value=f"{weather.get('temperature', 'N/A')}°C",
-                        help="Expected temperature"
-                    )
-                    st.metric(
-                        label="Humidity",
-                        value=f"{weather.get('humidity', 'N/A')}%",
-                        help="Expected humidity"
-                    )
+                # Show data source with timestamp
+                if weather and weather.get("source") == "openweathermap":
+                    from datetime import datetime
+                    current_time = datetime.now().strftime("%H:%M")
+                    st.success(f"🌐 **LIVE DATA** for {weather.get('location_name', 'your location')}")
+                    
+                    # Show current conditions compactly
+                    if weather.get("current"):
+                        current = weather["current"]
+                        st.caption(f"**Now:** {current.get('temperature', 'N/A'):.1f}°C ({current.get('conditions', 'Unknown')})")
+                        st.caption(f"**Wind:** {current.get('wind_speed', 'N/A'):.1f} km/h | **Humidity:** {current.get('humidity', 'N/A')}%")
+                else:
+                    st.info("📋 Using demo data - set location for live data")
                 
-                with col_weather2:
-                    st.metric(
-                        label="Wind Speed",
-                        value=f"{weather.get('wind_speed', 'N/A')} km/h",
-                        help="Expected wind speed"
-                    )
-                    st.metric(
-                        label="Rain Chance",
-                        value=f"{weather.get('precipitation_chance', 'N/A')}%",
-                        help="Chance of precipitation"
-                    )
-                
-                with col_weather3:
-                    st.write("**Conditions:**")
-                    st.write(f"🌤️ {weather.get('conditions', 'Unknown')}")
+                if weather:
+                    # Compact weather metrics in two sub-columns
+                    col_weather_sub1, col_weather_sub2 = st.columns(2)
+                    
+                    with col_weather_sub1:
+                        st.metric(
+                            label="Temperature",
+                            value=f"{weather.get('temperature', 'N/A')}°C",
+                            help="Expected temperature"
+                        )
+                        st.metric(
+                            label="Humidity",
+                            value=f"{weather.get('humidity', 'N/A')}%",
+                            help="Expected humidity"
+                        )
+                    
+                    with col_weather_sub2:
+                        st.metric(
+                            label="Wind Speed",
+                            value=f"{weather.get('wind_speed', 'N/A')} km/h",
+                            help="Expected wind speed"
+                        )
+                        st.metric(
+                            label="Conditions",
+                            value=f"{weather.get('conditions', 'Unknown')}",
+                            help="Weather conditions"
+                        )
+                    
                     st.write("**Recommendation:**")
                     st.write(f"✅ {weather.get('recommendation', 'No recommendation available')}")
                     
@@ -1858,8 +1844,8 @@ def main():
                                 st.write(f"❄️ {((weather_factor-tomorrow_factor)*100):.0f}% fewer calories expected")
                         else:
                             st.write("📊 Similar calorie burn expected")
-            else:
-                st.error("Unable to load weather data")
+                else:
+                    st.error("Unable to load weather data")
             
             # Data Source Information
             st.markdown("---")
