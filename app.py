@@ -1228,7 +1228,7 @@ def generate_workout_summary(data):
     """
     summary = f"""
 === NS Morning Ruck Workout Summary ===
-Date: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+Date: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M')}
 
 --- Activity Details ---
 Distance: {data.get('distance', 0):.1f} km ({data.get('distance', 0) * 0.621371:.1f} miles)
@@ -1263,7 +1263,7 @@ def generate_csv_data(data):
         str: CSV formatted data
     """
     csv_header = "date,distance_km,duration_hours,speed_kmh,body_weight_kg,pack_weight_kg,total_calories,active_calories,terrain,temperature_c,humidity_percent\n"
-    csv_row = f"{datetime.now().strftime('%Y-%m-%d')},{data.get('distance', 0):.2f},{data.get('duration', 0):.2f},{data.get('speed', 0):.1f},{data.get('body_weight', 0):.1f},{data.get('carried_weight', 0):.1f},{data.get('total_calories', 0):.0f},{data.get('active_calories', 0):.0f},{data.get('terrain', 'flat')},{data.get('temperature', 22)},{data.get('humidity', 65)}\n"
+    csv_row = f"{datetime.datetime.now().strftime('%Y-%m-%d')},{data.get('distance', 0):.2f},{data.get('duration', 0):.2f},{data.get('speed', 0):.1f},{data.get('body_weight', 0):.1f},{data.get('carried_weight', 0):.1f},{data.get('total_calories', 0):.0f},{data.get('active_calories', 0):.0f},{data.get('terrain', 'flat')},{data.get('temperature', 22)},{data.get('humidity', 65)}\n"
     return csv_header + csv_row
 
 def validate_inputs(body_weight, distance, carried_weight, time_hours):
@@ -2129,7 +2129,7 @@ def main():
                 
                 # Show data source with timestamp
                 if weather and weather.get("source") == "openweathermap":
-                    current_time = datetime.now().strftime("%H:%M")
+                    current_time = datetime.datetime.now().strftime("%H:%M")
                     st.success(f"🌐 **LIVE DATA** for {weather.get('location_name', 'your location')}")
                     
                     # Show current conditions compactly
@@ -2314,7 +2314,7 @@ def main():
                 st.download_button(
                     label="📄 Download Summary",
                     data=summary_text,
-                    file_name=f"ruck_summary_{datetime.now().strftime('%Y%m%d_%H%M')}.txt",
+                    file_name=f"ruck_summary_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}.txt",
                     mime="text/plain",
                     help="Download workout summary as text file"
                 )
@@ -2325,7 +2325,7 @@ def main():
                 st.download_button(
                     label="📊 Download CSV",
                     data=csv_data,
-                    file_name=f"ruck_data_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
+                    file_name=f"ruck_data_{datetime.datetime.now().strftime('%Y%m%d_%H%M')}.csv",
                     mime="text/csv",
                     help="Download workout data as CSV for tracking"
                 )
