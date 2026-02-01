@@ -12,19 +12,19 @@ from streamlit_folium import st_folium
 def load_css():
     css = """
     <style>
-    /* Global App Styling */
+    /* Global App Styling - Ocean Blue Water Theme */
     .stApp {
-        background: linear-gradient(135deg, #0E1117 0%, #1A1B26 100%);
+        background: linear-gradient(135deg, #0a1628 0%, #0d2137 50%, #0a192f 100%);
         font-family: 'Arial', sans-serif;
     }
     
     .main .block-container {
-        background: rgba(14, 17, 23, 0.95);
+        background: rgba(10, 22, 40, 0.95);
         padding: 2rem;
         border-radius: 15px;
-        border: 1px solid #FF4B4B20;
+        border: 1px solid #1e90ff20;
         backdrop-filter: blur(10px);
-        box-shadow: 0 8px 32px rgba(255, 75, 75, 0.1);
+        box-shadow: 0 8px 32px rgba(30, 144, 255, 0.15);
         margin-top: 1rem;
         max-width: 1400px !important;
         width: 95% !important;
@@ -51,14 +51,14 @@ def load_css():
     
     /* Typography */
     h1, h2, h3 { 
-        color: #FF4B4B !important; 
+        color: #4FC3F7 !important; 
         font-family: 'Arial', sans-serif !important;
         font-weight: 600 !important;
-        text-shadow: 0 2px 4px rgba(255, 75, 75, 0.2);
+        text-shadow: 0 2px 4px rgba(79, 195, 247, 0.3);
     }
     
     p, div, span, .stMarkdown {
-        color: #FAFAFA !important;
+        color: #E0F7FA !important;
     }
     
     h1 {
@@ -78,47 +78,47 @@ def load_css():
     
     /* Modern Input Fields */
     .stNumberInput > div > div > input {
-        background: rgba(38, 39, 48, 0.8) !important;
-        color: #FAFAFA !important;
-        border: 2px solid rgba(255, 75, 75, 0.3) !important;
+        background: rgba(13, 33, 55, 0.8) !important;
+        color: #E0F7FA !important;
+        border: 2px solid rgba(30, 144, 255, 0.4) !important;
         border-radius: 10px !important;
         font-size: 16px !important;
         padding: 12px !important;
         transition: all 0.3s ease !important;
         -webkit-appearance: none !important;
-        -webkit-text-fill-color: #FAFAFA !important;
+        -webkit-text-fill-color: #E0F7FA !important;
         opacity: 1 !important;
     }
     
     .stNumberInput > div > div > input:focus {
-        border-color: #FF4B4B !important;
-        box-shadow: 0 0 15px rgba(255, 75, 75, 0.3) !important;
-        background: rgba(38, 39, 48, 1) !important;
+        border-color: #4FC3F7 !important;
+        box-shadow: 0 0 15px rgba(79, 195, 247, 0.4) !important;
+        background: rgba(13, 33, 55, 1) !important;
     }
     
     .stTextInput > div > div > input {
-        background: rgba(38, 39, 48, 0.8) !important;
-        color: #FAFAFA !important;
-        border: 2px solid rgba(255, 75, 75, 0.3) !important;
+        background: rgba(13, 33, 55, 0.8) !important;
+        color: #E0F7FA !important;
+        border: 2px solid rgba(30, 144, 255, 0.4) !important;
         border-radius: 10px !important;
         font-size: 16px !important;
         padding: 12px !important;
         transition: all 0.3s ease !important;
         -webkit-appearance: none !important;
-        -webkit-text-fill-color: #FAFAFA !important;
+        -webkit-text-fill-color: #E0F7FA !important;
         opacity: 1 !important;
     }
     
     .stTextInput > div > div > input:focus {
-        border-color: #FF4B4B !important;
-        box-shadow: 0 0 15px rgba(255, 75, 75, 0.3) !important;
-        background: rgba(38, 39, 48, 1) !important;
+        border-color: #4FC3F7 !important;
+        box-shadow: 0 0 15px rgba(79, 195, 247, 0.4) !important;
+        background: rgba(13, 33, 55, 1) !important;
     }
     
     .stSelectbox > div > div > div {
-        background: rgba(38, 39, 48, 0.8) !important;
-        color: #FAFAFA !important;
-        border: 2px solid rgba(255, 75, 75, 0.3) !important;
+        background: rgba(13, 33, 55, 0.8) !important;
+        color: #E0F7FA !important;
+        border: 2px solid rgba(30, 144, 255, 0.4) !important;
         border-radius: 10px !important;
         font-size: 16px !important;
         transition: all 0.3s ease !important;
@@ -126,39 +126,39 @@ def load_css():
     
     /* Modern Buttons */
     .stButton > button {
-        background: linear-gradient(135deg, #FF4B4B, #E03A3A) !important;
+        background: linear-gradient(135deg, #1e90ff, #0077be) !important;
         color: white !important;
         border: none !important;
         border-radius: 10px !important;
         padding: 12px 24px !important;
         font-weight: 600 !important;
         transition: all 0.3s ease !important;
-        box-shadow: 0 4px 15px rgba(255, 75, 75, 0.3) !important;
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.4) !important;
     }
     
     .stButton > button:hover {
         transform: translateY(-2px) !important;
-        box-shadow: 0 6px 20px rgba(255, 75, 75, 0.4) !important;
-        background: linear-gradient(135deg, #E03A3A, #CC3333) !important;
+        box-shadow: 0 6px 20px rgba(30, 144, 255, 0.5) !important;
+        background: linear-gradient(135deg, #0077be, #005a9e) !important;
     }
     
     /* iOS Safari specific overrides */
     input[type="number"], input[type="text"], select {
         -webkit-appearance: none !important;
-        -webkit-text-fill-color: white !important;
-        background-color: #333 !important;
-        color: white !important;
+        -webkit-text-fill-color: #E0F7FA !important;
+        background-color: #0d2137 !important;
+        color: #E0F7FA !important;
         opacity: 1 !important;
-        border: 2px solid white !important;
+        border: 2px solid #1e90ff !important;
     }
     
     /* Enhanced Metrics */
     .stMetric {
-        background: linear-gradient(135deg, rgba(38, 39, 48, 0.9), rgba(26, 27, 38, 0.9)) !important;
-        border: 1px solid rgba(255, 75, 75, 0.2) !important;
+        background: linear-gradient(135deg, rgba(13, 33, 55, 0.9), rgba(10, 25, 47, 0.9)) !important;
+        border: 1px solid rgba(30, 144, 255, 0.3) !important;
         border-radius: 12px !important;
         padding: 1rem !important;
-        color: #FAFAFA !important;
+        color: #E0F7FA !important;
         margin-bottom: 1rem !important;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
         transition: transform 0.2s ease !important;
@@ -166,18 +166,18 @@ def load_css():
     
     .stMetric:hover {
         transform: translateY(-2px) !important;
-        box-shadow: 0 6px 20px rgba(255, 75, 75, 0.1) !important;
+        box-shadow: 0 6px 20px rgba(30, 144, 255, 0.2) !important;
     }
     
     .stMetric > div > div {
-        color: #FAFAFA !important;
+        color: #E0F7FA !important;
     }
     
     /* Info/Success/Warning boxes */
     .stAlert {
-        background: rgba(38, 39, 48, 0.8) !important;
+        background: rgba(13, 33, 55, 0.8) !important;
         border-radius: 10px !important;
-        border-left: 4px solid #FF4B4B !important;
+        border-left: 4px solid #4FC3F7 !important;
         backdrop-filter: blur(10px) !important;
     }
     
@@ -220,35 +220,35 @@ def load_css():
             font-size: 16px !important;
             padding: 0.75rem !important;
             width: 100% !important;
-            background-color: #333 !important;
-            color: white !important;
-            border: 2px solid white !important;
+            background-color: #0d2137 !important;
+            color: #E0F7FA !important;
+            border: 2px solid #1e90ff !important;
             -webkit-appearance: none !important;
-            -webkit-text-fill-color: white !important;
+            -webkit-text-fill-color: #E0F7FA !important;
         }
         
         .stTextInput > div > div > input {
             font-size: 16px !important;
             padding: 0.75rem !important;
             width: 100% !important;
-            background-color: #333 !important;
-            color: white !important;
-            border: 2px solid white !important;
+            background-color: #0d2137 !important;
+            color: #E0F7FA !important;
+            border: 2px solid #1e90ff !important;
             -webkit-appearance: none !important;
-            -webkit-text-fill-color: white !important;
+            -webkit-text-fill-color: #E0F7FA !important;
         }
         
         .stSelectbox > div > div > div {
-            background-color: #333 !important;
-            color: white !important;
-            border: 2px solid white !important;
+            background-color: #0d2137 !important;
+            color: #E0F7FA !important;
+            border: 2px solid #1e90ff !important;
             font-size: 16px !important;
         }
         
         /* iOS specific fixes */
         input[type="number"], input[type="text"] {
             -webkit-appearance: none !important;
-            -webkit-text-fill-color: white !important;
+            -webkit-text-fill-color: #E0F7FA !important;
             opacity: 1 !important;
         }
         
@@ -283,7 +283,7 @@ def load_css():
     @media (max-width: 480px) {
         .main .block-container {
             padding: 0.25rem;
-            border: 1px solid #333;
+            border: 1px solid #1e90ff30;
         }
         
         h1 {
@@ -1108,6 +1108,164 @@ def get_weather_forecast(location=None, api_key=None):
         "recommendation": recommendation
     }
 
+def calculate_hydration_needs(duration_hours, temperature_c, humidity_percent, body_weight_kg, carried_weight_kg):
+    """
+    Calculate hydration needs based on activity parameters.
+    
+    Returns:
+        dict: Hydration recommendations
+    """
+    base_water_ml = 500  # Base water per hour for moderate activity
+    
+    # Adjust for duration
+    water_per_hour = base_water_ml
+    
+    # Temperature adjustments
+    if temperature_c > 30:
+        water_per_hour *= 1.5
+        temp_note = "Very hot - increase water intake significantly"
+    elif temperature_c > 25:
+        water_per_hour *= 1.3
+        temp_note = "Hot conditions - drink more frequently"
+    elif temperature_c > 20:
+        water_per_hour *= 1.1
+        temp_note = "Warm conditions - stay hydrated"
+    elif temperature_c < 5:
+        water_per_hour *= 0.9
+        temp_note = "Cold weather - still need hydration despite less sweating"
+    else:
+        temp_note = "Moderate temperature - standard hydration"
+    
+    # Humidity adjustments
+    if humidity_percent > 80:
+        water_per_hour *= 1.2
+        humidity_note = "High humidity - increased sweating"
+    elif humidity_percent > 60:
+        water_per_hour *= 1.1
+        humidity_note = "Moderate humidity"
+    else:
+        humidity_note = "Low humidity - watch for dehydration"
+    
+    # Weight load adjustment
+    load_ratio = carried_weight_kg / body_weight_kg
+    if load_ratio > 0.2:
+        water_per_hour *= 1.15
+    
+    total_water_ml = water_per_hour * duration_hours
+    
+    # Electrolyte recommendations
+    electrolytes = []
+    if duration_hours > 1:
+        electrolytes.append("Consider electrolyte drink or tablets")
+    if duration_hours > 2:
+        electrolytes.append("Sodium replacement recommended (300-600mg/hour)")
+        electrolytes.append("Potassium-rich snack helpful (banana, dates)")
+    if temperature_c > 25 and duration_hours > 1.5:
+        electrolytes.append("Increase sodium intake - higher sweat rate")
+    
+    # Timing recommendations
+    timing = []
+    timing.append(f"Pre-ruck: 400-500ml water 2 hours before")
+    timing.append(f"During: ~{int(water_per_hour)}ml per hour")
+    timing.append(f"Post-ruck: 500-750ml within 30 minutes")
+    
+    return {
+        "total_water_ml": int(total_water_ml),
+        "water_per_hour_ml": int(water_per_hour),
+        "temperature_note": temp_note,
+        "humidity_note": humidity_note,
+        "electrolyte_recommendations": electrolytes,
+        "timing_recommendations": timing
+    }
+
+def calculate_goal_progress(current_calories, current_distance, current_load, weekly_calorie_target, monthly_distance_target):
+    """
+    Calculate progress toward fitness goals.
+    
+    Returns:
+        dict: Goal progress data
+    """
+    calorie_progress = (current_calories / weekly_calorie_target * 100) if weekly_calorie_target > 0 else 0
+    distance_progress = (current_distance / monthly_distance_target * 100) if monthly_distance_target > 0 else 0
+    
+    # Load progression recommendations
+    load_recommendations = []
+    if current_load < 5:
+        load_recommendations.append("Start with 5-8kg to build base fitness")
+        next_load = 5
+    elif current_load < 10:
+        load_recommendations.append("Good starting weight - focus on form and endurance")
+        next_load = current_load + 2
+    elif current_load < 15:
+        load_recommendations.append("Intermediate load - consider adding 1-2kg every 2 weeks")
+        next_load = current_load + 2
+    elif current_load < 20:
+        load_recommendations.append("Advanced load - increase gradually (1kg every 2-3 weeks)")
+        next_load = current_load + 1
+    else:
+        load_recommendations.append("Heavy load - maintain for endurance or reduce for speed work")
+        next_load = current_load
+    
+    # Safety check
+    if next_load > 25:
+        load_recommendations.append("Consider staying at current load for joint health")
+    
+    return {
+        "calorie_progress_percent": min(100, calorie_progress),
+        "distance_progress_percent": min(100, distance_progress),
+        "load_recommendations": load_recommendations,
+        "suggested_next_load": next_load,
+        "calories_remaining": max(0, weekly_calorie_target - current_calories),
+        "distance_remaining": max(0, monthly_distance_target - current_distance)
+    }
+
+def generate_workout_summary(data):
+    """
+    Generate a text summary of the workout for export.
+    
+    Returns:
+        str: Formatted workout summary
+    """
+    summary = f"""
+=== NS Morning Ruck Workout Summary ===
+Date: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+
+--- Activity Details ---
+Distance: {data.get('distance', 0):.1f} km ({data.get('distance', 0) * 0.621371:.1f} miles)
+Duration: {data.get('duration', 0):.1f} hours ({data.get('duration', 0) * 60:.0f} minutes)
+Speed: {data.get('speed', 0):.1f} km/h
+Body Weight: {data.get('body_weight', 0):.1f} kg
+Pack Weight: {data.get('carried_weight', 0):.1f} kg
+
+--- Calorie Results ---
+Total Calories: {data.get('total_calories', 0):.0f} kcal
+Active Calories: {data.get('active_calories', 0):.0f} kcal
+Calories per Hour: {data.get('calories_per_hour', 0):.0f} kcal/hr
+
+--- Conditions ---
+Terrain: {data.get('terrain', 'flat')}
+Temperature: {data.get('temperature', 22)}°C
+Humidity: {data.get('humidity', 65)}%
+
+--- Hydration ---
+Recommended Water: {data.get('water_ml', 0):.0f} ml
+Electrolytes Needed: {'Yes' if data.get('duration', 0) > 1 else 'No'}
+
+=== End of Summary ===
+"""
+    return summary
+
+def generate_csv_data(data):
+    """
+    Generate CSV format data for export.
+    
+    Returns:
+        str: CSV formatted data
+    """
+    csv_header = "date,distance_km,duration_hours,speed_kmh,body_weight_kg,pack_weight_kg,total_calories,active_calories,terrain,temperature_c,humidity_percent\n"
+    csv_row = f"{datetime.now().strftime('%Y-%m-%d')},{data.get('distance', 0):.2f},{data.get('duration', 0):.2f},{data.get('speed', 0):.1f},{data.get('body_weight', 0):.1f},{data.get('carried_weight', 0):.1f},{data.get('total_calories', 0):.0f},{data.get('active_calories', 0):.0f},{data.get('terrain', 'flat')},{data.get('temperature', 22)},{data.get('humidity', 65)}\n"
+    return csv_header + csv_row
+
 def validate_inputs(body_weight, distance, carried_weight, time_hours):
     """
     Validate user inputs for reasonable ranges.
@@ -1137,24 +1295,60 @@ def main():
     # Load custom CSS for background
     load_css()
     
-    # Enhanced title with modern styling
+    # Dark mode toggle for pre-dawn planning (sidebar)
+    with st.sidebar:
+        st.markdown("### ⚙️ Display Settings")
+        dark_mode = st.toggle(
+            "🌙 Pre-Dawn Mode",
+            value=False,
+            help="Extra dark theme for early morning ruck planning - easier on the eyes"
+        )
+        
+        if dark_mode:
+            st.markdown("""
+            <style>
+            .stApp {
+                background: linear-gradient(135deg, #050810 0%, #0a0f1a 50%, #050810 100%) !important;
+            }
+            .main .block-container {
+                background: rgba(5, 8, 16, 0.98) !important;
+                border: 1px solid #1e90ff10 !important;
+            }
+            h1, h2, h3 { 
+                color: #87CEEB !important;
+                text-shadow: none !important;
+            }
+            p, div, span, .stMarkdown {
+                color: #B0C4DE !important;
+            }
+            .stMetric {
+                background: rgba(5, 10, 20, 0.95) !important;
+            }
+            </style>
+            """, unsafe_allow_html=True)
+            st.success("Pre-dawn mode active - reduced brightness")
+        
+        st.markdown("---")
+        st.caption("Tip: Use pre-dawn mode when planning your early morning ruck to reduce eye strain")
+    
+    # Enhanced title with modern styling - Ocean Blue Water Theme
     st.markdown("""
     <div style='text-align: center; margin-bottom: 2rem;'>
-        <h1 style='font-size: 3rem; background: linear-gradient(135deg, #FF4B4B, #FF6B6B); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;'>
-            🎒 NS Morning Ruck Calorie Counter
+        <h1 style='font-size: 3rem; background: linear-gradient(135deg, #1e90ff, #4FC3F7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;'>
+            🌊 NS Morning Ruck Calorie Counter
         </h1>
-        <p style='font-size: 1.2rem; color: #B0B0B0; margin-bottom: 1rem; font-style: italic;'>
+        <p style='font-size: 1.2rem; color: #87CEEB; margin-bottom: 1rem; font-style: italic;'>
             Best way to begin the day! Approx 5 km, approx 1 hr on foot. No one fails, everyone wins.
         </p>
-        <div style='background: rgba(38, 39, 48, 0.8); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 75, 75, 0.2); margin: 1rem auto; max-width: 600px;'>
-            <p style='color: #FF4B4B; font-weight: 600; margin-bottom: 0.5rem;'>Meet @ gym</p>
-            <p style='color: #FAFAFA; margin-bottom: 1rem;'>Bring: backpack, towel, outdoor shoes</p>
+        <div style='background: rgba(13, 33, 55, 0.8); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(30, 144, 255, 0.3); margin: 1rem auto; max-width: 600px;'>
+            <p style='color: #4FC3F7; font-weight: 600; margin-bottom: 0.5rem;'>Meet @ gym</p>
+            <p style='color: #E0F7FA; margin-bottom: 1rem;'>Bring: backpack, towel, outdoor shoes</p>
             <div style='display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;'>
-                <span style='color: #4CAF50;'>✓ Optimal zone two cardio</span>
-                <span style='color: #4CAF50;'>✓ Vital morning sunlight</span>
+                <span style='color: #00BCD4;'>✓ Optimal zone two cardio</span>
+                <span style='color: #00BCD4;'>✓ Vital morning sunlight</span>
             </div>
         </div>
-        <div style='width: 100px; height: 3px; background: linear-gradient(135deg, #FF4B4B, #FF6B6B); margin: 1rem auto; border-radius: 2px;'></div>
+        <div style='width: 100px; height: 3px; background: linear-gradient(135deg, #1e90ff, #4FC3F7); margin: 1rem auto; border-radius: 2px;'></div>
     </div>
     """, unsafe_allow_html=True)
     st.markdown("---")
@@ -1166,10 +1360,10 @@ def main():
     
     with col1:
         st.markdown("""
-        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
-                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
-            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>📊 Input Parameters</h2>
-            <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Enter your personal details and activity parameters</p>
+        <div style='background: linear-gradient(135deg, rgba(30, 144, 255, 0.1), rgba(79, 195, 247, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #1e90ff; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #4FC3F7; font-size: 1.5rem;'>📊 Input Parameters</h2>
+            <p style='margin: 0.5rem 0 0 0; color: #87CEEB; font-size: 0.9rem;'>Enter your personal details and activity parameters</p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -1221,10 +1415,10 @@ def main():
         
         # New advanced inputs
         st.markdown("""
-        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
-                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
-            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>⚙️ Advanced Settings</h2>
-            <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Fine-tune your calculations with additional parameters</p>
+        <div style='background: linear-gradient(135deg, rgba(30, 144, 255, 0.1), rgba(79, 195, 247, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #1e90ff; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #4FC3F7; font-size: 1.5rem;'>⚙️ Advanced Settings</h2>
+            <p style='margin: 0.5rem 0 0 0; color: #87CEEB; font-size: 0.9rem;'>Fine-tune your calculations with additional parameters</p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -1285,9 +1479,9 @@ def main():
         
         # Terrain Selection Section
         st.markdown("""
-        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
-                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
-            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>🗺️ Terrain & Route Planning</h2>
+        <div style='background: linear-gradient(135deg, rgba(30, 144, 255, 0.1), rgba(79, 195, 247, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #1e90ff; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #4FC3F7; font-size: 1.5rem;'>🗺️ Terrain & Route Planning</h2>
             <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Choose terrain difficulty and plan your route</p>
         </div>
         """, unsafe_allow_html=True)
@@ -1384,9 +1578,9 @@ def main():
     with col2:
         # BMR and Fitness Level Section
         st.markdown("""
-        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
-                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
-            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>🏃 Personal Fitness Profile</h2>
+        <div style='background: linear-gradient(135deg, rgba(30, 144, 255, 0.1), rgba(79, 195, 247, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #1e90ff; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #4FC3F7; font-size: 1.5rem;'>🏃 Personal Fitness Profile</h2>
             <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Optional: Enhanced BMR calculations and heart rate zones</p>
         </div>
         """, unsafe_allow_html=True)
@@ -1435,9 +1629,9 @@ def main():
         
         # Weather Data Section
         st.markdown("""
-        <div style='background: linear-gradient(135deg, rgba(255, 75, 75, 0.1), rgba(255, 107, 107, 0.05)); 
-                    padding: 1rem; border-radius: 12px; border-left: 4px solid #FF4B4B; margin: 1.5rem 0;'>
-            <h2 style='margin: 0; color: #FF4B4B; font-size: 1.5rem;'>🌍 Live Weather Data</h2>
+        <div style='background: linear-gradient(135deg, rgba(30, 144, 255, 0.1), rgba(79, 195, 247, 0.05)); 
+                    padding: 1rem; border-radius: 12px; border-left: 4px solid #1e90ff; margin: 1.5rem 0;'>
+            <h2 style='margin: 0; color: #4FC3F7; font-size: 1.5rem;'>🌍 Live Weather Data</h2>
             <p style='margin: 0.5rem 0 0 0; color: #B0B0B0; font-size: 0.9rem;'>Automatic weather-based calorie adjustments</p>
         </div>
         """, unsafe_allow_html=True)
@@ -1935,7 +2129,6 @@ def main():
                 
                 # Show data source with timestamp
                 if weather and weather.get("source") == "openweathermap":
-                    from datetime import datetime
                     current_time = datetime.now().strftime("%H:%M")
                     st.success(f"🌐 **LIVE DATA** for {weather.get('location_name', 'your location')}")
                     
@@ -2016,6 +2209,133 @@ def main():
                 
                 **Note**: Without API key, demonstration values are used. Manual temperature/humidity inputs always override automatic values.
                 """)
+            
+            # Hydration Calculator Section
+            st.markdown("---")
+            st.subheader("💧 Hydration Calculator")
+            
+            hydration_data = calculate_hydration_needs(rucking_time, temperature, humidity, body_weight, carried_weight)
+            
+            col_hydration1, col_hydration2 = st.columns(2)
+            
+            with col_hydration1:
+                st.metric(
+                    label="Total Water Needed",
+                    value=f"{hydration_data['total_water_ml']} ml",
+                    help="Recommended water intake for this activity"
+                )
+                st.metric(
+                    label="Water per Hour",
+                    value=f"{hydration_data['water_per_hour_ml']} ml/hr",
+                    help="Recommended hourly water intake"
+                )
+                
+                st.info(f"🌡️ {hydration_data['temperature_note']}")
+                st.info(f"💨 {hydration_data['humidity_note']}")
+            
+            with col_hydration2:
+                st.markdown("**⏰ Timing Recommendations:**")
+                for timing in hydration_data['timing_recommendations']:
+                    st.write(f"• {timing}")
+                
+                if hydration_data['electrolyte_recommendations']:
+                    st.markdown("**⚡ Electrolyte Recommendations:**")
+                    for rec in hydration_data['electrolyte_recommendations']:
+                        st.write(f"• {rec}")
+                else:
+                    st.success("Short duration - water should be sufficient")
+            
+            # Goal Setting Section
+            st.markdown("---")
+            st.subheader("🎯 Goal Setting & Progress")
+            
+            col_goals1, col_goals2 = st.columns(2)
+            
+            with col_goals1:
+                st.markdown("**Set Your Targets:**")
+                weekly_calorie_target = st.number_input(
+                    "Weekly Calorie Target",
+                    min_value=0,
+                    max_value=20000,
+                    value=3500,
+                    step=100,
+                    help="Your weekly calorie burn goal from rucking"
+                )
+                monthly_distance_target = st.number_input(
+                    "Monthly Distance Target (km)",
+                    min_value=0.0,
+                    max_value=500.0,
+                    value=80.0,
+                    step=5.0,
+                    help="Your monthly distance goal"
+                )
+            
+            with col_goals2:
+                # Calculate progress based on current session
+                goal_data = calculate_goal_progress(adjusted_calories, distance, carried_weight, weekly_calorie_target, monthly_distance_target)
+                
+                st.markdown("**Session Contribution:**")
+                st.progress(min(1.0, goal_data['calorie_progress_percent'] / 100))
+                st.caption(f"This session: {goal_data['calorie_progress_percent']:.1f}% of weekly calorie goal")
+                
+                st.progress(min(1.0, goal_data['distance_progress_percent'] / 100))
+                st.caption(f"This session: {goal_data['distance_progress_percent']:.1f}% of monthly distance goal")
+                
+                st.markdown("**📈 Load Progression:**")
+                for rec in goal_data['load_recommendations']:
+                    st.write(f"• {rec}")
+                st.info(f"Suggested next load: {goal_data['suggested_next_load']:.0f} kg")
+            
+            # Export/Share Section
+            st.markdown("---")
+            st.subheader("📤 Export & Share")
+            
+            # Prepare export data
+            export_data = {
+                'distance': distance,
+                'duration': rucking_time,
+                'speed': rucking_speed,
+                'body_weight': body_weight,
+                'carried_weight': carried_weight,
+                'total_calories': adjusted_calories,
+                'active_calories': calorie_data['active_calories'],
+                'calories_per_hour': adjusted_calories / rucking_time if rucking_time > 0 else 0,
+                'terrain': terrain_type,
+                'temperature': temperature,
+                'humidity': humidity,
+                'water_ml': hydration_data['total_water_ml']
+            }
+            
+            col_export1, col_export2, col_export3 = st.columns(3)
+            
+            with col_export1:
+                # Download workout summary as text
+                summary_text = generate_workout_summary(export_data)
+                st.download_button(
+                    label="📄 Download Summary",
+                    data=summary_text,
+                    file_name=f"ruck_summary_{datetime.now().strftime('%Y%m%d_%H%M')}.txt",
+                    mime="text/plain",
+                    help="Download workout summary as text file"
+                )
+            
+            with col_export2:
+                # Download as CSV
+                csv_data = generate_csv_data(export_data)
+                st.download_button(
+                    label="📊 Download CSV",
+                    data=csv_data,
+                    file_name=f"ruck_data_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
+                    mime="text/csv",
+                    help="Download workout data as CSV for tracking"
+                )
+            
+            with col_export3:
+                # Social share links
+                st.markdown("**Share Your Achievement:**")
+                share_text = f"Just completed a {distance:.1f}km ruck burning {adjusted_calories:.0f} calories! 🎒💪"
+                twitter_url = f"https://twitter.com/intent/tweet?text={share_text.replace(' ', '%20')}"
+                st.markdown(f"[🐦 Share on Twitter]({twitter_url})")
         
         else:
             st.error(f"❌ Input Error: {error_message}")

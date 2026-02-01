@@ -76,12 +76,21 @@ The application follows a simple single-file architecture using Streamlit as the
 - No database means no data persistence concerns
 - Could be enhanced with session state for user preferences
 
-### Recent Changes (v7.0)
+### Recent Changes (v8.0) - Ocean Blue Theme Update
+- **Ocean Blue Water Theme**: Complete visual redesign with calming blue color scheme
+- **Hydration Calculator**: Calculates water needs based on temperature, humidity, duration, and load
+- **Electrolyte Recommendations**: Sodium and potassium guidance for longer rucks
+- **Goal Setting System**: Weekly calorie targets and monthly distance goals with progress tracking
+- **Load Progression Recommendations**: Personalized advice for gradually increasing pack weight
+- **Export/Share Functionality**: Download workout summaries as text or CSV, share to social media
+- **Pre-Dawn Mode**: Extra-dark theme toggle for early morning ruck planning (sidebar)
+- **Mobile Optimization**: Touch-friendly controls and responsive layout improvements
+
+### Previous Changes (v7.0)
 - **Interactive Terrain Mapping**: Full Folium-based mapping system with multiple terrain layers (OpenStreetMap, Satellite, Topographic)
 - **Route Planning Tools**: Draw routes, add markers, measure distances with visual feedback
 - **Terrain Difficulty Analysis**: 7 terrain types with specific calorie multipliers (flat, rolling hills, hilly, mountainous, urban, trails, beach/sand)
 - **Visual Distance Indicators**: Concentric circles showing 1km, 2.5km, 5km, and 10km radius from starting point
-- **Tampa-Specific Terrain Zones**: Pre-marked areas like Downtown Tampa (urban), Bayshore Boulevard (flat), Hyde Park (rolling hills)
 - **Enhanced Calculation Engine**: Integrated terrain multipliers into core calorie calculations
 
 ### Future Enhancements
@@ -89,7 +98,6 @@ The application follows a simple single-file architecture using Streamlit as the
 - GPS track import and analysis
 - Integration with fitness tracking APIs
 - Historical route tracking and comparison
-- Community route sharing and recommendations
 
 ## Technical Decisions
 
