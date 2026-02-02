@@ -189,11 +189,101 @@ def load_css():
         font-size: 1.2rem !important;
     }
     
-    /* Mobile responsive adjustments */
+    /* ========================================
+       DESKTOP MODE STYLES (min-width: 769px)
+       ======================================== */
+    @media (min-width: 769px) {
+        /* Desktop: Multi-column layouts */
+        .desktop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+        
+        .desktop-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        
+        /* Desktop: Horizontal card layout */
+        .stMetric {
+            min-height: 100px !important;
+        }
+        
+        /* Desktop: Wider expanders */
+        .streamlit-expanderHeader {
+            font-size: 1.1rem !important;
+            padding: 1rem !important;
+        }
+        
+        /* Desktop: Side-by-side sections */
+        .stColumns {
+            gap: 2rem !important;
+        }
+        
+        /* Desktop: Larger touch targets */
+        .stButton > button {
+            min-height: 48px !important;
+            font-size: 1rem !important;
+        }
+        
+        /* Desktop: Map sizing */
+        iframe[title="streamlit_folium.st_folium"] {
+            min-height: 500px !important;
+        }
+        
+        /* Desktop mode indicator */
+        .mode-indicator-desktop {
+            display: block !important;
+        }
+        .mode-indicator-mobile {
+            display: none !important;
+        }
+    }
+    
+    /* ========================================
+       TABLET MODE STYLES (481px - 768px)
+       ======================================== */
+    @media (min-width: 481px) and (max-width: 768px) {
+        .main .block-container {
+            padding: 1rem !important;
+            margin: 0;
+        }
+        
+        h1 {
+            font-size: 1.6rem !important;
+            text-align: center;
+            margin-bottom: 0.75rem !important;
+        }
+        
+        h2 {
+            font-size: 1.3rem !important;
+            margin-bottom: 0.6rem !important;
+        }
+        
+        /* Tablet: 2-column grid where possible */
+        .stColumns > div[data-testid="column"] {
+            min-width: 45% !important;
+        }
+        
+        /* Tablet: Map sizing */
+        iframe[title="streamlit_folium.st_folium"] {
+            min-height: 400px !important;
+        }
+        
+        .stMetric {
+            padding: 0.75rem !important;
+        }
+    }
+    
+    /* ========================================
+       MOBILE MODE STYLES (max-width: 768px)
+       ======================================== */
     @media (max-width: 768px) {
         .main .block-container {
-            padding: 0.5rem;
-            margin: 0;
+            padding: 0.5rem !important;
+            margin: 0 !important;
         }
         
         h1 {
@@ -225,6 +315,7 @@ def load_css():
             border: 2px solid #1e90ff !important;
             -webkit-appearance: none !important;
             -webkit-text-fill-color: #E0F7FA !important;
+            min-height: 48px !important;
         }
         
         .stTextInput > div > div > input {
@@ -236,6 +327,7 @@ def load_css():
             border: 2px solid #1e90ff !important;
             -webkit-appearance: none !important;
             -webkit-text-fill-color: #E0F7FA !important;
+            min-height: 48px !important;
         }
         
         .stSelectbox > div > div > div {
@@ -243,6 +335,7 @@ def load_css():
             color: #E0F7FA !important;
             border: 2px solid #1e90ff !important;
             font-size: 16px !important;
+            min-height: 48px !important;
         }
         
         /* iOS specific fixes */
@@ -253,49 +346,162 @@ def load_css():
         }
         
         .stMetric [data-testid="metric-container"] > div {
-            font-size: 0.8rem !important;
+            font-size: 0.85rem !important;
         }
         
         .stMetric [data-testid="metric-container"] > div > div {
-            font-size: 1.0rem !important;
+            font-size: 1.1rem !important;
         }
         
-        /* Make columns stack on mobile */
+        /* Mobile: Stack all columns vertically */
         .stColumns > div[data-testid="column"] {
             width: 100% !important;
             flex: none !important;
-            margin-bottom: 1rem;
+            margin-bottom: 0.75rem !important;
         }
         
-        /* Reduce spacing between elements */
+        /* Mobile: Reduce spacing */
         .element-container {
             margin-bottom: 0.5rem !important;
         }
         
-        /* Compact metrics on mobile */
+        /* Mobile: Compact metrics */
         .stMetric {
-            margin-bottom: 0.3rem !important;
-            padding: 0.5rem !important;
+            margin-bottom: 0.5rem !important;
+            padding: 0.75rem !important;
+        }
+        
+        /* Mobile: Touch-friendly buttons */
+        .stButton > button {
+            width: 100% !important;
+            min-height: 52px !important;
+            font-size: 1rem !important;
+            padding: 0.75rem 1rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        /* Mobile: Compact expanders */
+        .streamlit-expanderHeader {
+            font-size: 0.95rem !important;
+            padding: 0.75rem !important;
+        }
+        
+        /* Mobile: Full-width download buttons */
+        .stDownloadButton > button {
+            width: 100% !important;
+            min-height: 48px !important;
+        }
+        
+        /* Mobile: Map height */
+        iframe[title="streamlit_folium.st_folium"] {
+            min-height: 300px !important;
+            max-height: 350px !important;
+        }
+        
+        /* Mobile: Hide sidebar by default hint */
+        [data-testid="stSidebar"] {
+            min-width: 260px !important;
+        }
+        
+        /* Mobile mode indicator */
+        .mode-indicator-desktop {
+            display: none !important;
+        }
+        .mode-indicator-mobile {
+            display: block !important;
+        }
+        
+        /* Mobile: Scrollable tables */
+        .stDataFrame {
+            overflow-x: auto !important;
+        }
+        
+        /* Mobile: Progress bars */
+        .stProgress > div > div {
+            height: 20px !important;
         }
     }
     
-    /* iPhone specific optimizations */
+    /* ========================================
+       SMALL PHONE STYLES (max-width: 480px)
+       ======================================== */
     @media (max-width: 480px) {
         .main .block-container {
-            padding: 0.25rem;
+            padding: 0.25rem !important;
             border: 1px solid #1e90ff30;
         }
         
         h1 {
-            font-size: 1.3rem !important;
+            font-size: 1.25rem !important;
+            line-height: 1.3 !important;
+        }
+        
+        h2 {
+            font-size: 1.1rem !important;
+        }
+        
+        h3 {
+            font-size: 1rem !important;
         }
         
         .stNumberInput > div > div > input {
-            padding: 0.5rem !important;
+            padding: 0.6rem !important;
         }
         
         .stMetric [data-testid="metric-container"] > div > div {
-            font-size: 0.9rem !important;
+            font-size: 1rem !important;
+        }
+        
+        .stMetric {
+            padding: 0.5rem !important;
+        }
+        
+        /* Small phone: Even larger touch targets */
+        .stButton > button {
+            min-height: 56px !important;
+            font-size: 1.1rem !important;
+        }
+        
+        /* Small phone: Map sizing */
+        iframe[title="streamlit_folium.st_folium"] {
+            min-height: 250px !important;
+            max-height: 300px !important;
+        }
+        
+        /* Small phone: Compact spacing */
+        .stColumns > div[data-testid="column"] {
+            margin-bottom: 0.5rem !important;
+        }
+    }
+    
+    /* ========================================
+       LANDSCAPE MOBILE STYLES
+       ======================================== */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .main .block-container {
+            padding: 0.5rem !important;
+        }
+        
+        h1 {
+            font-size: 1.3rem !important;
+            margin-bottom: 0.25rem !important;
+        }
+        
+        /* Landscape: Side-by-side columns */
+        .stColumns > div[data-testid="column"] {
+            width: auto !important;
+            flex: 1 !important;
+        }
+        
+        /* Landscape: Reduce vertical spacing */
+        .stMetric {
+            padding: 0.4rem !important;
+            margin-bottom: 0.25rem !important;
+        }
+        
+        /* Landscape: Shorter map */
+        iframe[title="streamlit_folium.st_folium"] {
+            max-height: 250px !important;
         }
     }
     </style>
@@ -1295,9 +1501,52 @@ def main():
     # Load custom CSS for background
     load_css()
     
-    # Dark mode toggle for pre-dawn planning (sidebar)
+    # Display settings sidebar
     with st.sidebar:
         st.markdown("### ⚙️ Display Settings")
+        
+        # View mode indicator (auto-detected based on screen size via CSS)
+        st.markdown("""
+        <div class="mode-indicator-desktop" style="background: linear-gradient(135deg, #1e90ff, #0077be); 
+                    padding: 0.75rem 1rem; border-radius: 8px; text-align: center; margin-bottom: 1rem;">
+            <span style="color: white; font-weight: 600;">🖥️ Desktop Mode</span>
+            <p style="color: #E0F7FA; font-size: 0.8rem; margin: 0.25rem 0 0 0;">Full layout with side-by-side sections</p>
+        </div>
+        <div class="mode-indicator-mobile" style="background: linear-gradient(135deg, #00BCD4, #0097A7); 
+                    padding: 0.75rem 1rem; border-radius: 8px; text-align: center; margin-bottom: 1rem;">
+            <span style="color: white; font-weight: 600;">📱 Mobile Mode</span>
+            <p style="color: #E0F7FA; font-size: 0.8rem; margin: 0.25rem 0 0 0;">Touch-friendly stacked layout</p>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        st.markdown("---")
+        
+        # Compact mode toggle for mobile
+        compact_mode = st.toggle(
+            "📐 Compact Mode",
+            value=False,
+            help="Reduce spacing and show more content at once - great for mobile"
+        )
+        
+        if compact_mode:
+            st.markdown("""
+            <style>
+            .main .block-container {
+                padding: 0.25rem !important;
+            }
+            h1 { font-size: 1.2rem !important; margin-bottom: 0.25rem !important; }
+            h2 { font-size: 1rem !important; margin-bottom: 0.25rem !important; }
+            h3 { font-size: 0.9rem !important; margin-bottom: 0.2rem !important; }
+            .stMetric { padding: 0.4rem !important; margin-bottom: 0.25rem !important; }
+            .element-container { margin-bottom: 0.25rem !important; }
+            .stColumns > div[data-testid="column"] { margin-bottom: 0.25rem !important; }
+            .streamlit-expanderHeader { padding: 0.5rem !important; font-size: 0.9rem !important; }
+            </style>
+            """, unsafe_allow_html=True)
+        
+        st.markdown("---")
+        
+        # Pre-dawn mode toggle
         dark_mode = st.toggle(
             "🌙 Pre-Dawn Mode",
             value=False,
@@ -1329,7 +1578,7 @@ def main():
             st.success("Pre-dawn mode active - reduced brightness")
         
         st.markdown("---")
-        st.caption("Tip: Use pre-dawn mode when planning your early morning ruck to reduce eye strain")
+        st.caption("💡 The app automatically adjusts layout for your screen size")
     
     # Enhanced title with modern styling - Ocean Blue Water Theme
     st.markdown("""
